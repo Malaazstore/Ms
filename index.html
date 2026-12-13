@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaaz Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Tailwind theme customization for Malaaz Store typography and warm gold palette
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        brand: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fbf8f3',
+                            100: '#f5ede0',
+                            200: '#ead8be',
+                            300: '#dcbe94',
+                            400: '#cda068',
+                            500: '#c28848',
+                            600: '#b4713c',
+                            700: '#965933',
+                            800: '#79492f',
+                            900: '#633d29',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #faf9f6;
+            color: #1c1917;
+            overflow-x: hidden;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.97) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-200 selection:text-stone-900">
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+    <!-- ==================== STOREFRONT VIEW ==================== -->
+    <div id="storefront-view" class="flex-1 flex flex-col">
+
+        <!-- Sticky Top Header (Only Golden Rose Emblem + Malaaz Store) -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-2xs">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+                <div class="flex items-center justify-between gap-2 sm:gap-4">
+                    <!-- Brand Emblem + Store Name Only -->
+                    <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 shrink-0 group">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-gold-300 bg-gold-50 shadow-2xs overflow-hidden flex items-center justify-center shrink-0">
+                            <svg id="default-brand-svg" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#e0b074"/>
+                                        <stop offset="50%" stop-color="#b4713c"/>
+                                        <stop offset="100%" stop-color="#7c471f"/>
+                                    </linearGradient>
+                                    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#e8b09c"/>
+                                        <stop offset="60%" stop-color="#c47862"/>
+                                        <stop offset="100%" stop-color="#935140"/>
+                                    </linearGradient>
+                                    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#6f8054"/>
+                                        <stop offset="100%" stop-color="#485633"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="120" height="120" fill="#fbf7f0"/>
+                                <circle cx="60" cy="60" r="52" fill="none" stroke="url(#goldGrad)" stroke-width="2.6"/>
+                                <circle cx="60" cy="60" r="48.5" fill="none" stroke="url(#goldGrad)" stroke-width="0.9" opacity="0.65"/>
+                                <!-- Golden Rose & Botanical Leaves -->
+                                <path d="M21 35 C12 27, 21 15, 30 24 C28 31, 24 34, 21 35 Z" fill="url(#leafGrad)"/>
+                                <path d="M35 19 C33 9, 45 9, 43 19 C40 22, 37 21, 35 19 Z" fill="url(#leafGrad)"/>
+                                <path d="M18 49 C10 47, 12 36, 21 40 C22 44, 20 47, 18 49 Z" fill="url(#leafGrad)"/>
+                                <circle cx="28" cy="27" r="8.8" fill="url(#roseGrad)"/>
+                                <path d="M23.5 26.5 C25 22, 31 22, 32 27.5 C32 31, 27.5 33, 25.5 30.5" fill="none" stroke="#fff7ed" stroke-width="1.35" stroke-linecap="round"/>
+                                <path d="M26 27.5 C26.5 25.5, 29.5 25.5, 29.5 27.8" fill="none" stroke="#7c3f31" stroke-width="1.2" stroke-linecap="round"/>
+                                <!-- Botanical Sprig -->
+                                <path d="M68 106 Q89 101 103 81" fill="none" stroke="url(#leafGrad)" stroke-width="1.8" stroke-linecap="round"/>
+                                <ellipse cx="78" cy="100" rx="4.5" ry="2.2" transform="rotate(-25 78 100)" fill="url(#leafGrad)"/>
+                                <ellipse cx="89" cy="94" rx="4.5" ry="2.2" transform="rotate(-38 89 94)" fill="url(#leafGrad)"/>
+                                <ellipse cx="98" cy="84" rx="4.2" ry="2" transform="rotate(-52 98 84)" fill="url(#leafGrad)"/>
+                                <!-- Center Monogram -->
+                                <text x="60" y="73" text-anchor="middle" font-family="Georgia, 'Playfair Display', serif" font-weight="bold" font-style="italic" font-size="44" fill="url(#goldGrad)">M</text>
+                            </svg>
+                            <img id="custom-brand-img" src="" alt="Malaaz Store" class="hidden w-full h-full object-cover">
+                        </div>
+                        <span dir="ltr" class="font-brand text-lg sm:text-2xl font-bold tracking-wide text-stone-900 group-hover:text-gold-700 transition-colors">
+                            Malaaz Store
+                        </span>
+                    </a>
+
+                    <!-- Desktop Search Bar -->
+                    <div class="hidden md:flex flex-1 max-w-xl mx-4">
+                        <div class="relative w-full">
+                            <input type="text" id="search-input-desktop" oninput="handleSearchInput(this.value)"
+                                placeholder="ابحثي عن بوكيه، صينية شبكة، منديل كتب كتاب..."
+                                class="w-full bg-stone-100 hover:bg-stone-100/80 focus:bg-white border border-stone-200 focus:border-gold-500 rounded-full py-2 ps-10 pe-4 text-sm transition-all focus:outline-none">
+                            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3.5"></i>
+                        </div>
+                    </div>
+
+                    <!-- Right Header Controls: Language Switch, Admin Entry, Cart -->
+                    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn"
+                            class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-gold-50 hover:border-gold-300 text-xs font-extrabold text-stone-700 transition-colors flex items-center gap-1">
+                            <i data-lucide="globe" class="w-3.5 h-3.5 text-gold-600"></i>
+                            <span id="lang-toggle-label">EN</span>
+                        </button>
+
+                        <button type="button" onclick="openAdminGate()"
+                            class="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-bold text-stone-700 transition-colors flex items-center gap-1">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-700"></i>
+                            <span id="nav-admin-label" class="hidden sm:inline">الإدارة</span>
+                        </button>
+
+                        <button type="button" onclick="toggleCart(true)"
+                            class="relative px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-gold-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span id="nav-cart-label" class="hidden sm:inline">السلة</span>
+                            <span id="header-cart-badge" class="bg-gold-500 text-white text-[11px] font-extrabold min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Search Bar -->
+                <div class="mt-2 md:hidden">
+                    <div class="relative w-full">
+                        <input type="text" id="search-input-mobile" oninput="handleSearchInput(this.value)"
+                            placeholder="ابحثي عن بوكيه، صينية شبكة، منديل كتب كتاب..."
+                            class="w-full bg-stone-100 focus:bg-white border border-stone-200 focus:border-gold-500 rounded-full py-2 ps-9 pe-4 text-xs transition-all focus:outline-none">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute top-1/2 -translate-y-1/2 start-3"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horizontal Category Strip -->
+            <div class="border-t border-stone-100 bg-stone-50/75">
+                <div id="categories-bar" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+            </div>
+        </header>
+
+        <!-- Product Catalog -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24">
+            <div class="flex items-center justify-between mb-3 sm:mb-4">
+                <h1 id="catalog-heading" class="text-sm sm:text-lg font-extrabold text-stone-900">جميع المنتجات</h1>
+                <span id="catalog-count" class="text-xs font-semibold text-stone-500">0 منتج</span>
+            </div>
+
+            <!-- Empty Search / Filter State -->
+            <div id="empty-products-state" class="hidden bg-white rounded-3xl border border-stone-200 p-8 sm:p-12 text-center my-6">
+                <div class="w-14 h-14 rounded-2xl bg-gold-50 text-gold-600 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="search-x" class="w-7 h-7"></i>
+                </div>
+                <h2 id="empty-state-title" class="text-base font-extrabold text-stone-900">لا توجد منتجات مطابقة لبحثك</h2>
+                <p id="empty-state-sub" class="text-xs text-stone-500 mt-1 mb-4">جربي البحث بكلمة أخرى أو تصفحي جميع الأقسام.</p>
+                <button type="button" onclick="resetFilters(event)" id="empty-reset-btn" class="px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-gold-700 transition-colors">
+                    عرض كل المنتجات
+                </button>
+            </div>
+
+            <!-- 2-Column Mobile Grid -->
+            <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+        </main>
+
+        <!-- Sticky Bottom Cart Bar -->
+        <div id="sticky-cart-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-stone-900/95 backdrop-blur-md text-white border-t border-stone-700 shadow-2xl px-3 sm:px-6 py-2.5">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                <div onclick="toggleCart(true)" class="flex items-center gap-2.5 cursor-pointer">
+                    <div class="relative w-10 h-10 rounded-xl bg-gold-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-white"></i>
+                        <span id="sticky-bar-count" class="absolute -top-1.5 -end-1.5 bg-white text-stone-900 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                    </div>
+                    <div>
+                        <p id="sticky-bar-label" class="text-[11px] text-stone-300 font-medium">إجمالي السلة (لا يشمل الشحن)</p>
+                        <p id="sticky-bar-total" class="text-sm sm:text-base font-extrabold text-gold-300">0 ج.م</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="toggleCart(true)" id="sticky-view-cart-btn" class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-bold border border-stone-700">
+                        السلة
+                    </button>
+                    <button type="button" onclick="openCheckoutModal()" id="sticky-checkout-btn" class="px-4 sm:px-5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-white text-xs sm:text-sm font-extrabold shadow-md flex items-center gap-1.5">
+                        <span id="sticky-checkout-text">إتمام الطلب</span>
+                        <i data-lucide="arrow-left" id="sticky-checkout-arrow" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-stone-200 py-8 px-4 mt-auto">
+            <div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-4">
+                <div dir="ltr" class="font-brand text-xl font-bold text-stone-900">Malaaz Store</div>
+                <p id="footer-tagline" class="text-xs sm:text-sm text-stone-600 max-w-md">
+                    شكرًا لثقتك فينا، وسعداء نكون جزء من فرحتك! 🤍
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                    <a href="https://www.facebook.com/share/1KPZNBQ7wm/" target="_blank" rel="noopener noreferrer"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-blue-50 border border-stone-200 hover:border-blue-200 text-stone-700 hover:text-blue-700 text-xs font-bold transition-colors">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                        <span>Facebook</span>
+                    </a>
+
+                    <a href="https://www.instagram.com/malaaz_store?bqrl=MWFtb2xjcGp1NnI2Yw==" target="_blank" rel="noopener noreferrer"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-pink-50 border border-stone-200 hover:border-pink-200 text-stone-700 hover:text-pink-700 text-xs font-bold transition-colors">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                        <span>Instagram</span>
+                    </a>
+
+                    <a href="https://www.tiktok.com/@malaazstore1?_r=1&_t=ZS-9CC7ebkH9NP" target="_blank" rel="noopener noreferrer"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-50 hover:bg-stone-200 border border-stone-200 text-stone-800 text-xs font-bold transition-colors">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>
+                        <span>TikTok</span>
+                    </a>
+
+                    <a href="https://wa.me/201205622869" target="_blank" rel="noopener noreferrer"
+                        class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-colors">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                </div>
+
+                <p class="text-[11px] text-stone-400 pt-1">&copy; 2026 Malaaz Store. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== PRODUCT DETAIL & CUSTOMIZATION MODAL ==================== -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[92vh] flex flex-col animate-modal">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-stone-100">
+                <h2 id="detail-modal-title" class="text-sm font-extrabold text-stone-900">تفاصيل وتخصيص المنتج</h2>
+                <button type="button" onclick="closeProductDetailModal()" class="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-5 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== CART SLIDE-OVER DRAWER ==================== -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex justify-end">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col animate-modal">
+            <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-gold-600"></i>
+                    <h2 id="cart-drawer-title" class="text-base font-extrabold text-stone-900">سلة المشتريات</h2>
+                </div>
+                <button type="button" onclick="toggleCart(false)" class="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+            <div id="cart-empty-state" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                <div class="w-16 h-16 rounded-3xl bg-stone-100 text-stone-400 flex items-center justify-center mb-3">
+                    <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                </div>
+                <h3 id="cart-empty-title" class="text-sm font-extrabold text-stone-900">سلة المشتريات فارغة</h3>
+                <p id="cart-empty-desc" class="text-xs text-stone-500 mt-1">أضيفي المنتجات التي تعجبك لحساب الإجمالي والديبوزيت.</p>
+            </div>
+
+            <div id="cart-footer" class="hidden border-t border-stone-200 bg-stone-50 p-4 space-y-3">
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-stone-600">
+                        <span id="cart-total-lbl">إجمالي الأوردر (لا يشمل الشحن):</span>
+                        <span id="cart-total-val" class="font-extrabold text-stone-900">0 ج.م</span>
+                    </div>
+                    <div class="flex justify-between text-gold-700 font-bold">
+                        <span id="cart-deposit-lbl">الديبوزيت المطلوب (50%):</span>
+                        <span id="cart-deposit-val">0 ج.م</span>
+                    </div>
+                    <div class="flex justify-between text-stone-500">
+                        <span id="cart-remaining-lbl">المتبقي عند الاستلام (+ الشحن):</span>
+                        <span id="cart-remaining-val" class="font-bold">0 ج.م</span>
+                    </div>
+                </div>
+                <button type="button" onclick="openCheckoutModal()" id="cart-checkout-btn" class="w-full py-3 rounded-2xl bg-stone-900 hover:bg-gold-600 text-white text-sm font-extrabold transition-colors shadow-sm">
+                    متابعة تأكيد الحجز
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CHECKOUT & WHATSAPP MODAL ==================== -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[94vh] flex flex-col animate-modal">
+            <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-stone-50/80 rounded-t-3xl">
+                <div>
+                    <h2 id="checkout-title" class="text-base font-extrabold text-stone-900">تأكيد الحجز وإرسال البيانات</h2>
+                    <p id="checkout-sub" class="text-[11px] text-stone-500">أدخلي بياناتك وطريقة التحويل لإرسال الأوردر على واتساب</p>
+                </div>
+                <button type="button" onclick="closeCheckoutModal()" class="p-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="sendOrderToWhatsApp(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- Payment Plan & Copyable Accounts -->
+                <div class="bg-gold-50/75 border border-gold-200 rounded-2xl p-3.5 space-y-3">
+                    <h3 id="step1-title" class="text-xs sm:text-sm font-extrabold text-stone-900">الخطوة 1: اختيار الدفع وأرقام التحويل</h3>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="plan-deposit-btn" onclick="selectPaymentPlan('deposit')"
+                            class="p-2.5 rounded-xl border-2 border-gold-600 bg-white text-start transition-all">
+                            <span id="plan-dep-label" class="block text-xs font-extrabold text-stone-900">دفع ديبوزيت</span>
+                            <span id="plan-dep-amount" class="block text-xs font-bold text-gold-700 mt-0.5">0 ج.م</span>
+                        </button>
+                        <button type="button" id="plan-full-btn" onclick="selectPaymentPlan('full')"
+                            class="p-2.5 rounded-xl border border-stone-200 bg-white/70 text-start transition-all">
+                            <span id="plan-full-label" class="block text-xs font-extrabold text-stone-900">دفع المبلغ بالكامل (100%)</span>
+                            <span id="plan-full-amount" class="block text-xs font-bold text-emerald-700 mt-0.5">0 ج.م</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-1.5 bg-white rounded-xl p-3 border border-gold-200/80 text-xs">
+                        <div class="flex items-center justify-between py-1 border-b border-stone-100">
+                            <span class="font-bold text-stone-700">InstaPay: <strong dir="ltr" class="text-stone-900">01027006453</strong></span>
+                            <button type="button" onclick="copyTextValue('01027006453')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-gold-100 text-stone-800 font-bold text-[11px] flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span class="copy-btn-txt">نسخ</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between py-1 border-b border-stone-100">
+                            <span class="font-bold text-stone-700">Vodafone Cash: <strong dir="ltr" class="text-stone-900">01027006453</strong></span>
+                            <button type="button" onclick="copyTextValue('01027006453')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-gold-100 text-stone-800 font-bold text-[11px] flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span class="copy-btn-txt">نسخ</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between py-1">
+                            <span class="font-bold text-stone-700">Orange Cash: <strong dir="ltr" class="text-stone-900">01205622869</strong></span>
+                            <button type="button" onclick="copyTextValue('01205622869')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-gold-100 text-stone-800 font-bold text-[11px] flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span class="copy-btn-txt">نسخ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="receipt-hint-text" class="text-[11px] font-semibold text-gold-800">
+                        بعد التحويل، ارفعي صورة الإيصال بالأسفل؛ سيتم نسخ نص الطلب تلقائياً وفتح واتساب لتلصقي أو ترفقي الصورة تحت البيانات بسهولة ✨
+                    </p>
+                </div>
+
+                <!-- Customer Details & Customization -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="step2-title" class="text-xs sm:text-sm font-extrabold text-stone-900">الخطوة 2: بيانات العميل وتفاصيل الطلب</h3>
+                        <div class="flex items-center gap-2">
+                            <span id="autosave-badge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">✓ بياناتك محفوظة تلقائياً</span>
+                            <button type="button" onclick="clearSavedCustomerInfo()" id="clear-saved-btn" class="hidden text-[10px] font-bold text-red-600 hover:underline">مسح البيانات</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-cust-name" class="block text-xs font-bold text-stone-700 mb-1">👤 الاسم *</label>
+                            <input type="text" id="cust-name" required oninput="onCustomerFieldInput()" placeholder="اكتبي اسمك هنا"
+                                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label id="lbl-cust-phone" class="block text-xs font-bold text-stone-700 mb-1">📱 رقم التليفون *</label>
+                            <input type="tel" id="cust-phone" required oninput="onCustomerFieldInput()" placeholder="01xxxxxxxxx" dir="ltr"
+                                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-start focus:outline-none focus:border-gold-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-cust-alt" class="block text-xs font-bold text-stone-700 mb-1">📱 رقم بديل *</label>
+                            <input type="tel" id="cust-alt-phone" required oninput="onCustomerFieldInput()" placeholder="رقم احتياطي" dir="ltr"
+                                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-start focus:outline-none focus:border-gold-500 focus:bg-white">
+                        </div>
+                        <div>
+                            <label id="lbl-cust-address" class="block text-xs font-bold text-stone-700 mb-1">📍 العنوان *</label>
+                            <input type="text" id="cust-address" required oninput="onCustomerFieldInput()" placeholder="المحافظة - المنطقة - العنوان"
+                                class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold-500 focus:bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Polite Shipping Notice -->
+                    <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2.5">
+                        <i data-lucide="truck" class="w-4 h-4 text-gold-700 shrink-0 mt-0.5"></i>
+                        <p id="shipping-polite-notice" class="text-[11px] sm:text-xs font-semibold text-stone-700 leading-relaxed">
+                            تنويه: الأسعار المعروضة لا تشمل مصاريف الشحن، وهنبلغك بتكلفة الشحن المناسبة لمحافظتك بمجرد التواصل معاكي على واتساب بكل حب 🤍
+                        </p>
+                    </div>
+
+                    <!-- Per-Item Customization & Order Notes -->
+                    <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-2.5">
+                        <span id="checkout-items-custom-title" class="block text-xs font-extrabold text-stone-900">
+                            ✍️ تفاصيل المنتجات (الأسماء، التاريخ، أو أي إضافات):
+                        </span>
+                        <div id="checkout-items-custom-list" class="space-y-2"></div>
+                        <div class="pt-1">
+                            <label id="lbl-order-extra-note" class="block text-[11px] font-bold text-stone-600 mb-1">ملاحظات عامة على الأوردر (اختياري):</label>
+                            <input type="text" id="order-extra-note" oninput="updateOrderMessagePreview()" placeholder="مثال: لون الشريط، تنسيق خاص، أو أي تفاصيل إضافية..."
+                                class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-gold-500">
+                        </div>
+                    </div>
+
+                    <!-- Receipt Screenshot Upload, Preview & Quick Download Helper -->
+                    <div class="bg-stone-50 border border-dashed border-gold-400 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-gold-100 text-gold-700 flex items-center justify-center shrink-0">
+                                    <i data-lucide="image-plus" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p id="receipt-box-title" class="text-xs font-extrabold text-stone-900">📸 صورة إيصال التحويل</p>
+                                    <p id="receipt-status-text" class="text-[11px] text-stone-500">ارفعي صورة الإيصال هنا ليتم تجهيزها وإرفاقها مع البيانات على واتساب</p>
+                                </div>
+                            </div>
+                            <label class="px-3.5 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer shrink-0 transition-colors">
+                                <span id="receipt-select-btn">اختيار صورة</span>
+                                <input type="file" id="receipt-file-input" accept="image/*" class="hidden" onchange="handleReceiptSelect(this)">
+                            </label>
+                        </div>
+
+                        <div id="receipt-preview-container" class="hidden items-center justify-between gap-2 bg-white p-2 rounded-xl border border-stone-200">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img id="receipt-preview-img" src="" alt="Receipt" class="w-12 h-12 rounded-lg object-cover border border-stone-200 shrink-0">
+                                <div class="min-w-0">
+                                    <p id="receipt-file-name" class="text-xs font-bold text-emerald-700 truncate max-w-[160px] sm:max-w-[240px]"></p>
+                                    <p id="receipt-auto-hint" class="text-[10px] text-stone-500">يتم نسخ النص وتحضير الصورة لإرفاقها أسفل البيانات في واتساب ✨</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="downloadReceiptImage()" title="تحميل الصورة" class="p-1.5 rounded-lg hover:bg-gold-50 text-gold-700">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="clearReceiptSelection()" title="حذف الصورة" class="p-1.5 rounded-lg hover:bg-red-50 text-red-500">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Message Preview -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span id="msg-preview-label" class="text-[11px] font-bold text-stone-600">معاينة رسالة الحجز المرسلة إلى واتساب (01205622869):</span>
+                            <button type="button" onclick="copyOrderMessageText()" class="text-[11px] font-bold text-gold-700 hover:underline flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span id="btn-copy-msg">نسخ النص</span>
+                            </button>
+                        </div>
+                        <pre id="order-message-preview" dir="rtl" class="bg-stone-900 text-stone-100 rounded-2xl p-3.5 text-[11px] leading-relaxed whitespace-pre-wrap font-sans overflow-x-auto"></pre>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-lg flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span id="btn-submit-whatsapp">تأكيد الحجز وإرسال البيانات على واتساب الآن</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+    <div id="admin-gate-modal" class="hidden fixed inset-0 z-50 bg-stone-900/70 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-stone-200 text-center space-y-4 animate-modal">
+            <div class="w-12 h-12 rounded-2xl bg-gold-50 text-gold-700 flex items-center justify-center mx-auto">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h2 class="text-base font-extrabold text-stone-900">دخول لوحة الإدارة</h2>
+                <p class="text-xs text-stone-500 mt-1">أدخل كلمة المرور للتحكم في المنتجات والخصومات والأوردرات</p>
+            </div>
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-3" autocomplete="off">
+                <input type="password" id="admin-gate-input" placeholder="••••••••••••" dir="ltr" required
+                    class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 text-center text-base font-bold tracking-widest focus:outline-none focus:border-gold-500">
+                <p id="gate-error-msg" class="hidden text-xs font-bold text-red-600 bg-red-50 py-1.5 px-3 rounded-lg"></p>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold">
+                        دخول
+                    </button>
+                    <button type="button" onclick="closeAdminGate()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD VIEW (PRIVATE TO OWNER ONLY) ==================== -->
+    <div id="admin-view" class="hidden min-h-screen bg-stone-100 flex flex-col">
+        <header class="bg-stone-900 text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-md">
+            <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gold-600 flex items-center justify-center">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold">إدارة Malaaz Store</h1>
+                        <p class="text-[11px] text-stone-400">إحصائيات خاصة، سجل الأوردرات، وإدارة المنتجات والخصومات</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportUpdatedSiteFile()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>تصدير ملف الموقع المحدث</span>
+                    </button>
+                    <button type="button" onclick="exitAdminMode()" class="px-4 py-2 rounded-xl bg-white text-stone-900 hover:bg-gold-100 text-xs font-extrabold flex items-center gap-1.5">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                        <span>العودة للمتجر</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6">
+            <!-- Private Visitor & Order Metrics (Visible Only Inside Admin Panel) -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-1">
+                        <span>زوار اليوم</span>
+                        <i data-lucide="eye" class="w-4 h-4 text-gold-600"></i>
+                    </div>
+                    <p id="stat-today-visitors" class="text-xl sm:text-2xl font-black text-stone-900">0</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-1">
+                        <span>إجمالي الزوار</span>
+                        <i data-lucide="users" class="w-4 h-4 text-gold-700"></i>
+                    </div>
+                    <p id="stat-total-visitors" class="text-xl sm:text-2xl font-black text-stone-900">0</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-1">
+                        <span>طلبات اليوم</span>
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <p id="stat-today-orders" class="text-xl sm:text-2xl font-black text-stone-900">0</p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-1">
+                        <span>إجمالي الطلبات</span>
+                        <i data-lucide="clipboard-list" class="w-4 h-4 text-stone-800"></i>
+                    </div>
+                    <p id="stat-total-orders" class="text-xl sm:text-2xl font-black text-stone-900">0</p>
+                </div>
+            </section>
+
+            <!-- Private Orders Log (Visible Only Inside Admin Panel) -->
+            <section class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs">
+                <div class="p-4 sm:p-6 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-stone-900 flex items-center gap-2">
+                            <i data-lucide="package-check" class="w-4 h-4 text-gold-600"></i>
+                            <span>سجل الأوردرات وبيانات العملاء (خاص بك فقط)</span>
+                        </h2>
+                        <p class="text-xs text-stone-500">يظهر هنا كل أوردر يتم طلبه بكامل بيانات العميل والمنتجات وتفاصيل التخصيص</p>
+                    </div>
+                    <button type="button" onclick="clearOrdersHistory()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>مسح سجل الأوردرات</span>
+                    </button>
+                </div>
+
+                <div id="admin-orders-empty" class="p-8 text-center text-xs text-stone-500">
+                    لا توجد أوردرات مسجلة حتى الآن.
+                </div>
+
+                <div id="admin-orders-list" class="divide-y divide-stone-100"></div>
+            </section>
+
+            <!-- Store & Security Settings Card -->
+            <section class="bg-white rounded-3xl border border-stone-200 p-4 sm:p-6 shadow-2xs space-y-4">
+                <h2 class="text-sm sm:text-base font-extrabold text-stone-900 flex items-center gap-2">
+                    <i data-lucide="settings" class="w-4 h-4 text-gold-600"></i>
+                    <span>إعدادات المتجر والديبوزيت وكلمة المرور</span>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">تغيير كلمة المرور (اختياري)</label>
+                        <input type="password" id="setting-admin-pass" placeholder="اتركه فارغاً للإبقاء على كلمة المرور الحالية" dir="ltr" autocomplete="new-password"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">نسبة الديبوزيت (%)</label>
+                        <input type="number" id="setting-deposit-percent" min="0" max="100" value="50"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">رقم واتساب استقبال الطلبات</label>
+                        <input type="text" id="setting-whatsapp" value="201205622869" dir="ltr"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+                    <div class="flex items-center gap-2">
+                        <label class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-4 h-4 text-gold-700"></i>
+                            <span>تغيير لوجو المتجر</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(this)">
+                        </label>
+                        <button type="button" onclick="resetDefaultLogo()" class="text-xs text-stone-500 hover:text-red-600 underline">استعادة اللوجو الأصلي</button>
+                    </div>
+
+                    <button type="button" onclick="saveAdminSettings()" class="px-5 py-2.5 rounded-xl bg-stone-900 hover:bg-gold-700 text-white text-xs font-extrabold transition-colors">
+                        حفظ الإعدادات
+                    </button>
+                </div>
+            </section>
+
+            <!-- Products Management Table -->
+            <section class="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-2xs">
+                <div class="p-4 sm:p-6 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-stone-900">المنتجات (<span id="admin-count">0</span>)</h2>
+                        <p class="text-xs text-stone-500">أضيفي أو عدّلي المنتجات والأسعار ونسب الخصم من 10% إلى 60%</p>
+                    </div>
+                    <button type="button" onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-gold-600 hover:bg-gold-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>إضافة منتج جديد</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-start border-collapse">
+                        <thead>
+                            <tr class="bg-stone-50 border-b border-stone-200 text-[11px] font-extrabold text-stone-600">
+                                <th class="py-3 px-4 text-start">الصورة</th>
+                                <th class="py-3 px-4 text-start">المنتج</th>
+                                <th class="py-3 px-4 text-start">القسم</th>
+                                <th class="py-3 px-4 text-start">السعر والخصم</th>
+                                <th class="py-3 px-4 text-end">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-products-tbody" class="divide-y divide-stone-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== ADD / EDIT PRODUCT MODAL (ADMIN) ==================== -->
+    <div id="product-form-modal" class="hidden fixed inset-0 z-50 bg-stone-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[92vh] flex flex-col animate-modal">
+            <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between">
+                <h2 id="product-modal-title" class="text-sm sm:text-base font-extrabold text-stone-900">إضافة منتج جديد</h2>
+                <button type="button" onclick="closeProductModal()" class="p-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveAdminProduct(event)" class="p-5 overflow-y-auto space-y-3.5">
+                <input type="hidden" id="prod-id">
+
+                <div class="bg-stone-50 border border-stone-200 rounded-2xl p-3 space-y-2">
+                    <label class="block text-xs font-bold text-stone-700">صورة المنتج (رفع من الجهاز أو رابط مباشر)</label>
+                    <div class="flex items-center gap-3">
+                        <div class="w-16 h-16 rounded-xl bg-white border border-stone-200 overflow-hidden flex items-center justify-center shrink-0">
+                            <img id="prod-img-preview" src="" alt="" class="hidden w-full h-full object-cover">
+                            <i id="prod-img-placeholder" data-lucide="image" class="w-6 h-6 text-stone-300"></i>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                <span>اختيار صورة من الجهاز</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleProductImageFile(this)">
+                            </label>
+                            <input type="text" id="prod-image" oninput="previewProductImageUrl(this.value)" placeholder="أو الصق رابط صورة (https://...)"
+                                class="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:border-gold-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">اسم المنتج (عربي) *</label>
+                        <input type="text" id="prod-name" required placeholder="مثال: بوكيه عروسة ورد طبيعي"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">اسم المنتج (English - اختياري)</label>
+                        <input type="text" id="prod-name-en" placeholder="e.g. Bridal Rose Bouquet" dir="ltr"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-gold-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">القسم *</label>
+                        <select id="prod-category" required
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:border-gold-500">
+                            <option value="بوكيهات">بوكيهات</option>
+                            <option value="صواني شبكة">صواني شبكة</option>
+                            <option value="منديل كتب كتاب">منديل كتب كتاب</option>
+                            <option value="بصمة كتب كتاب">بصمة كتب كتاب</option>
+                            <option value="اكسسوارات العروسة">اكسسوارات العروسة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">السعر الأصلي (ج.م) *</label>
+                        <input type="number" id="prod-price" required min="1" max="500000" placeholder="500" oninput="updateAdminDiscountPreview()"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 mb-1">نسبة الخصم</label>
+                        <select id="prod-discount" onchange="updateAdminDiscountPreview()"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-red-600 focus:outline-none focus:border-gold-500">
+                            <option value="0">بدون خصم (0%)</option>
+                            <option value="10">10%</option>
+                            <option value="15">15%</option>
+                            <option value="20">20%</option>
+                            <option value="25">25%</option>
+                            <option value="30">30%</option>
+                            <option value="35">35%</option>
+                            <option value="40">40%</option>
+                            <option value="45">45%</option>
+                            <option value="50">50%</option>
+                            <option value="55">55%</option>
+                            <option value="60">60%</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Discount Preview in Admin -->
+                <div id="admin-discount-preview" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2 text-xs flex items-center justify-between">
+                    <span class="font-bold text-emerald-900">السعر بعد الخصم:</span>
+                    <div class="flex items-center gap-2">
+                        <span id="admin-prev-old" class="text-stone-400 line-through">0 ج.م</span>
+                        <span id="admin-prev-new" class="font-extrabold text-emerald-700 text-sm">0 ج.م</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">شارة مميزة (اختياري)</label>
+                    <select id="prod-badge"
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-gold-500">
+                        <option value="">بدون شارة</option>
+                        <option value="الأكثر طلباً">الأكثر طلباً</option>
+                        <option value="جديد">جديد</option>
+                        <option value="تصميم خاص">تصميم خاص</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">وصف المنتج *</label>
+                    <textarea id="prod-desc" rows="2" required placeholder="اكتبي تفاصيل المنتج وخاماته وإمكانية كتابة الأسماء..."
+                        class="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-gold-500"></textarea>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-stone-900 hover:bg-gold-700 text-white text-xs sm:text-sm font-extrabold transition-colors">
+                        حفظ المنتج
+                    </button>
+                    <button type="button" onclick="closeProductModal()" class="px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs sm:text-sm font-bold">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+    <script>
+        // --- 1. Constants & Storage Keys ---
+        const ALLOWED_DISCOUNTS = new Set([0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+        const CATEGORIES = ['الكل', 'بوكيهات', 'صواني شبكة', 'منديل كتب كتاب', 'بصمة كتب كتاب', 'اكسسوارات العروسة'];
+        const ADMIN_CATEGORIES = ['بوكيهات', 'صواني شبكة', 'منديل كتب كتاب', 'بصمة كتب كتاب', 'اكسسوارات العروسة'];
+
+        const STORAGE_KEYS = {
+            PRODUCTS: 'malaaz_store_products_v7',
+            SETTINGS: 'malaaz_store_settings_v7',
+            CUSTOMER: 'malaaz_store_customer_v7',
+            LANG: 'malaaz_store_lang_v7',
+            VISITORS: 'malaaz_store_visitors_v7',
+            SESSION_VISITED: 'malaaz_store_session_visited_v7',
+            ORDERS: 'malaaz_store_orders_v7'
+        };
+
+        // --- 2. Security & Sanitization Helpers ---
+        function escapeHTML(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeTextInput(val, maxLen = 500) {
+            if (typeof val !== 'string') return '';
+            return val.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
+        }
+
+        function isSafeImageUrl(url) {
+            if (typeof url !== 'string') return false;
+            const trimmed = url.trim();
+            if (!trimmed) return false;
+            if (/^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+                return true;
+            }
+            if (/^data:image\/svg\+xml;charset=utf-8,/i.test(trimmed)) {
+                return true;
+            }
+            try {
+                const parsed = new URL(trimmed);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function safeStorageGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function safeStorageSet(key, val) {
+            try {
+                localStorage.setItem(key, val);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function safeStorageRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
+        function getTodayDateKey() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // --- 3. Fallback & Sample Product Illustrations ---
+        function makeProductIllustration(bgA, bgB, kind, tag) {
+            let motif = '';
+            if (kind === 'bouquet') {
+                motif = `
+                    <circle cx="150" cy="122" r="46" fill="#e7b6ab" opacity="0.8"/>
+                    <circle cx="124" cy="112" r="23" fill="#d48c82"/>
+                    <circle cx="176" cy="112" r="23" fill="#d48c82"/>
+                    <circle cx="150" cy="96" r="25" fill="#c26c64"/>
+                    <circle cx="150" cy="134" r="23" fill="#e29f95"/>
+                    <path d="M134 166 L166 166 L157 224 L143 224 Z" fill="#c28848"/>`;
+            } else if (kind === 'tray') {
+                motif = `
+                    <ellipse cx="150" cy="154" rx="78" ry="38" fill="none" stroke="#b4713c" stroke-width="5"/>
+                    <ellipse cx="150" cy="154" rx="68" ry="30" fill="#fffaf2" stroke="#dcbe94" stroke-width="2"/>
+                    <circle cx="132" cy="149" r="11" fill="none" stroke="#b4713c" stroke-width="3"/>
+                    <circle cx="168" cy="149" r="11" fill="none" stroke="#b4713c" stroke-width="3"/>`;
+            } else if (kind === 'handkerchief') {
+                motif = `
+                    <rect x="85" y="84" width="130" height="130" rx="18" fill="#ffffff" stroke="#cda068" stroke-width="3" stroke-dasharray="6 4"/>
+                    <path d="M150 132 C142 120, 124 124, 128 140 C132 152, 150 164, 150 164 C150 164, 168 152, 172 140 C176 124, 158 120, 150 132 Z" fill="#c28848" opacity="0.85"/>`;
+            } else if (kind === 'fingerprint') {
+                motif = `
+                    <rect x="92" y="75" width="116" height="145" rx="14" fill="#ffffff" stroke="#b4713c" stroke-width="3"/>
+                    <path d="M150 185 L150 140 M150 155 L132 135 M150 148 L168 130" stroke="#79492f" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="132" cy="128" r="10" fill="#d48c82" opacity="0.8"/>
+                    <circle cx="150" cy="118" r="12" fill="#e7b6ab" opacity="0.9"/>
+                    <circle cx="168" cy="125" r="10" fill="#cda068" opacity="0.8"/>`;
+            } else {
+                motif = `
+                    <path d="M95 165 Q150 95 205 165 Z" fill="none" stroke="#b4713c" stroke-width="4"/>
+                    <circle cx="150" cy="122" r="7" fill="#c28848"/>
+                    <circle cx="128" cy="135" r="5" fill="#dcbe94"/>
+                    <circle cx="172" cy="135" r="5" fill="#dcbe94"/>`;
+            }
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${bgA}"/><stop offset="100%" stop-color="${bgB}"/></linearGradient></defs><rect width="300" height="300" fill="url(#bg)"/>${motif}<text x="150" y="265" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#79492f">${tag}</text></svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const FALLBACK_IMAGE = makeProductIllustration('#fbf7ef', '#efe0c6', 'handkerchief', 'Malaaz Store');
+
+        // --- 4. Embedded Initial Store Data ---
+        /* EMBEDDED_DATA_START */
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'prod-bouquet-1',
+                name: 'بوكيه عروسة ورد روز وأوركيد فاخر',
+                nameEn: 'Luxury Bridal Rose & Orchid Bouquet',
+                category: 'بوكيهات',
+                price: 650,
+                discount: 15,
+                badge: 'الأكثر طلباً',
+                desc: 'بوكيه ورد أنيق بتنسيق متقن ولمسات راقية تناسب العروسين مع إمكانية إضافة شريط بالاسم.',
+                image: makeProductIllustration('#fcf5f3', '#f5e1dc', 'bouquet', 'Bouquets')
+            },
+            {
+                id: 'prod-tray-1',
+                name: 'صينية شبكة مرايا ذهبي بالورد',
+                nameEn: 'Golden Mirror Engagement Tray with Roses',
+                category: 'صواني شبكة',
+                price: 550,
+                discount: 20,
+                badge: 'الأكثر طلباً',
+                desc: 'صينية شبكة فاخرة بتفاصيل ذهبية وورد هادئ مع إمكانية كتابة أسماء العروسين.',
+                image: makeProductIllustration('#fbf7ef', '#efe0c6', 'tray', 'Engagement Tray')
+            },
+            {
+                id: 'prod-handkerchief-1',
+                name: 'منديل كتب كتاب مطرز بالأسماء والتاريخ',
+                nameEn: 'Custom Embroidered Wedding Handkerchief',
+                category: 'منديل كتب كتاب',
+                price: 380,
+                discount: 10,
+                badge: 'تصميم خاص',
+                desc: 'منديل كتب كتاب ناعم بتطريز أنيق للأسماء والتاريخ ليبقى ذكرى مميزة ليوم الفرح.',
+                image: makeProductIllustration('#fdf8f0', '#f3e5d0', 'handkerchief', 'Handkerchief')
+            },
+            {
+                id: 'prod-fingerprint-1',
+                name: 'لوحة بصمة كتب كتاب بتصميم عصري',
+                nameEn: 'Modern Wedding Fingerprint Keepsake Board',
+                category: 'بصمة كتب كتاب',
+                price: 420,
+                discount: 0,
+                badge: 'جديد',
+                desc: 'لوحة بصمة لتوثيق بصمة العروسين والأهل في يوم كتب الكتاب بشكل راقٍ يدوم طويلاً.',
+                image: makeProductIllustration('#f8f6f2', '#ebe4d8', 'fingerprint', 'Fingerprint')
+            },
+            {
+                id: 'prod-accessories-1',
+                name: 'طقم اكسسوارات العروسة لؤلؤ وكريستال',
+                nameEn: 'Bridal Pearl & Crystal Accessories Set',
+                category: 'اكسسوارات العروسة',
+                price: 480,
+                discount: 25,
+                badge: 'الأكثر طلباً',
+                desc: 'إكسسوارات عروسة ناعمة بلمعة راقية تكمل إطلالة العروسة في الخطوبة أو كتب الكتاب أو الفرح.',
+                image: makeProductIllustration('#faf7f2', '#eee3d3', 'accessory', 'Bridal Set')
+            }
+        ];
+
+        const INITIAL_SETTINGS = {
+            adminPass: '123123aDD',
+            depositPercent: 50,
+            whatsappNumber: '201205622869',
+            customLogo: ''
+        };
+        /* EMBEDDED_DATA_END */
+
+        // --- 5. State ---
+        let currentLang = 'ar';
+        let products = [];
+        let storeSettings = { ...INITIAL_SETTINGS };
+        let cart = [];
+        let ordersHistory = [];
+        let visitorStats = { todayKey: getTodayDateKey(), todayCount: 0, totalCount: 0 };
+        let selectedCategory = 'الكل';
+        let searchQuery = '';
+        let paymentPlan = 'deposit';
+        let receiptImageFile = null;
+        let receiptImageDataUrl = '';
+        let adminAuthenticated = false;
+        let failedLoginCount = 0;
+        let loginCooldownUntil = 0;
+
+        // --- 6. Bilingual Copy ---
+        const I18N = {
+            ar: {
+                langSwitch: 'EN',
+                navAdmin: 'الإدارة',
+                navCart: 'السلة',
+                searchPh: 'ابحثي عن بوكيه، صينية شبكة، منديل كتب كتاب...',
+                allProducts: 'جميع المنتجات',
+                productUnit: 'منتج',
+                currency: 'ج.م',
+                addToCart: 'أضف للسلة',
+                orderNow: 'اطلب الآن',
+                emptyTitle: 'لا توجد منتجات مطابقة لبحثك',
+                emptySub: 'جربي البحث بكلمة أخرى أو اختاري قسماً آخر.',
+                emptyReset: 'عرض كل المنتجات',
+                detailTitle: 'تفاصيل وتخصيص المنتج',
+                customLabel: '✍️ التفاصيل المطلوبة على المنتج (الاسم، التاريخ، أو أي إضافات):',
+                customPh: 'مثال: الاسم والتاريخ أو أي إضافة حابة تنفذيها على المنتج...',
+                stickyLabel: 'إجمالي السلة (لا يشمل الشحن)',
+                stickyCart: 'السلة',
+                stickyCheckout: 'إتمام الطلب',
+                cartTitle: 'سلة المشتريات',
+                cartEmptyTitle: 'سلة المشتريات فارغة',
+                cartEmptyDesc: 'اختاري المنتجات التي تعجبك لحساب الإجمالي والديبوزيت.',
+                cartTotalLbl: 'إجمالي الأوردر (لا يشمل الشحن):',
+                cartDepLbl: 'الديبوزيت المطلوب',
+                cartRemLbl: 'المتبقي عند الاستلام (+ الشحن):',
+                cartCheckoutBtn: 'متابعة تأكيد الحجز',
+                detailsTag: 'التفاصيل:',
+                checkoutTitle: 'تأكيد الحجز وإرسال البيانات',
+                checkoutSub: 'أدخلي بياناتك وطريقة التحويل لإرسال الأوردر على واتساب',
+                step1Title: 'الخطوة 1: اختيار الدفع وأرقام التحويل',
+                planDepLbl: 'دفع ديبوزيت',
+                planFullLbl: 'دفع المبلغ بالكامل (100%)',
+                copyWord: 'نسخ',
+                receiptHint: 'بعد التحويل، ارفعي صورة الإيصال بالأسفل؛ سيتم نسخ نص الطلب تلقائياً وفتح واتساب لتلصقي أو ترفقي الصورة تحت البيانات بسهولة ✨',
+                step2Title: 'الخطوة 2: بيانات العميل وتفاصيل الطلب',
+                autoSaveBadge: '✓ بياناتك محفوظة تلقائياً',
+                clearSavedBtn: 'مسح البيانات',
+                custNameLbl: '👤 الاسم *',
+                custNamePh: 'اكتبي اسمك هنا',
+                custPhoneLbl: '📱 رقم التليفون *',
+                custAltLbl: '📱 رقم بديل *',
+                custAltPh: 'رقم بديل للتواصل',
+                custAddrLbl: '📍 العنوان *',
+                custAddrPh: 'المحافظة - المنطقة - العنوان بالتفصيل',
+                shippingNotice: 'تنويه: الأسعار المعروضة لا تشمل مصاريف الشحن، وهنبلغك بتكلفة الشحن المناسبة لمحافظتك بمجرد التواصل معاكي على واتساب بكل حب 🤍',
+                checkoutItemsCustomTitle: '✍️ تفاصيل المنتجات (الأسماء، التاريخ، أو أي إضافات):',
+                itemCustomPh: 'اكتبي الاسم أو التاريخ أو أي إضافة خاصة بالمنتج...',
+                extraNoteLbl: 'ملاحظات عامة على الأوردر (اختياري):',
+                extraNotePh: 'مثال: تفاصيل إضافية أو ملاحظات للتجهيز...',
+                receiptBoxTitle: '📸 صورة إيصال التحويل',
+                receiptBoxSub: 'ارفعي صورة الإيصال هنا ليتم تجهيزها وإرفاقها مع البيانات على واتساب',
+                receiptSelectBtn: 'اختيار صورة',
+                receiptAutoHint: 'يتم نسخ النص وتحضير الصورة لإرفاقها أسفل البيانات في واتساب ✨',
+                msgPreviewLbl: 'معاينة رسالة الحجز المرسلة إلى واتساب (01205622869):',
+                copyMsgBtn: 'نسخ النص',
+                submitWaBtn: 'تأكيد الحجز وإرسال البيانات على واتساب الآن',
+                footerTagline: 'شكرًا لثقتك فينا، وسعداء نكون جزء من فرحتك! 🤍',
+                cats: {
+                    'الكل': 'الكل',
+                    'بوكيهات': 'بوكيهات',
+                    'صواني شبكة': 'صواني شبكة',
+                    'منديل كتب كتاب': 'منديل كتب كتاب',
+                    'بصمة كتب كتاب': 'بصمة كتب كتاب',
+                    'اكسسوارات العروسة': 'اكسسوارات العروسة'
+                }
+            },
+            en: {
+                langSwitch: 'عربي',
+                navAdmin: 'Admin',
+                navCart: 'Cart',
+                searchPh: 'Search bouquets, engagement trays, handkerchiefs...',
+                allProducts: 'All Products',
+                productUnit: 'items',
+                currency: 'EGP',
+                addToCart: 'Add to Cart',
+                orderNow: 'Order Now',
+                emptyTitle: 'No matching products found',
+                emptySub: 'Try another search term or select another category.',
+                emptyReset: 'Show All Products',
+                detailTitle: 'Product Details & Customization',
+                customLabel: '✍️ Customization Details (Names, Date, or Additions):',
+                customPh: 'Example: Names, event date, or custom additions for this item...',
+                stickyLabel: 'Cart Total (Excl. Shipping)',
+                stickyCart: 'Cart',
+                stickyCheckout: 'Checkout',
+                cartTitle: 'Shopping Cart',
+                cartEmptyTitle: 'Your cart is empty',
+                cartEmptyDesc: 'Add products to calculate total and deposit.',
+                cartTotalLbl: 'Order Total (Excl. Shipping):',
+                cartDepLbl: 'Required Deposit',
+                cartRemLbl: 'Remaining on Delivery (+ Shipping):',
+                cartCheckoutBtn: 'Proceed to Booking',
+                detailsTag: 'Details:',
+                checkoutTitle: 'Confirm Booking & Send Details',
+                checkoutSub: 'Enter your details and payment option to send via WhatsApp',
+                step1Title: 'Step 1: Payment Option & Transfer Accounts',
+                planDepLbl: 'Pay Deposit',
+                planFullLbl: 'Pay Full Amount (100%)',
+                copyWord: 'Copy',
+                receiptHint: 'After transfer, attach the receipt image below; order text auto-copies and WhatsApp opens so you can paste or attach the receipt right below ✨',
+                step2Title: 'Step 2: Customer Info & Order Details',
+                autoSaveBadge: '✓ Info auto-saved',
+                clearSavedBtn: 'Clear Data',
+                custNameLbl: '👤 Name *',
+                custNamePh: 'Enter your full name',
+                custPhoneLbl: '📱 Phone Number *',
+                custAltLbl: '📱 Alternative Phone *',
+                custAltPh: 'Backup phone number',
+                custAddrLbl: '📍 Address *',
+                custAddrPh: 'Governorate - Area - Detailed Address',
+                shippingNotice: 'Note: Displayed prices do not include shipping fees. We will let you know the shipping cost for your area once we connect with you on WhatsApp 🤍',
+                checkoutItemsCustomTitle: '✍️ Item Customization Details (Names, Date, or Additions):',
+                itemCustomPh: 'Enter names, date, or custom notes for this item...',
+                extraNoteLbl: 'General Order Notes (Optional):',
+                extraNotePh: 'Example: extra notes or preparation details...',
+                receiptBoxTitle: '📸 Transfer Receipt Image',
+                receiptBoxSub: 'Attach the receipt screenshot here to prepare it for WhatsApp',
+                receiptSelectBtn: 'Choose Image',
+                receiptAutoHint: 'Text is copied and the receipt is prepared to attach below your details in WhatsApp ✨',
+                msgPreviewLbl: 'Booking message preview sent to WhatsApp (01205622869):',
+                copyMsgBtn: 'Copy Text',
+                submitWaBtn: 'Confirm Booking & Send on WhatsApp Now',
+                footerTagline: 'Thank you for trusting us, happy to be part of your joy! 🤍',
+                cats: {
+                    'الكل': 'All',
+                    'بوكيهات': 'Bouquets',
+                    'صواني شبكة': 'Engagement Trays',
+                    'منديل كتب كتاب': 'Wedding Handkerchiefs',
+                    'بصمة كتب كتاب': 'Fingerprint Boards',
+                    'اكسسوارات العروسة': 'Bridal Accessories'
+                }
+            }
+        };
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+        }
+
+        function translateCategory(catAr) {
+            return (I18N[currentLang] && I18N[currentLang].cats[catAr]) || catAr;
+        }
+
+        // --- 7. Product & Pricing Helpers ---
+        function normalizeProduct(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const validCat = ADMIN_CATEGORIES.includes(raw.category) ? raw.category : 'بوكيهات';
+            const rawPrice = Number(raw.price);
+            const safePrice = Number.isFinite(rawPrice) && rawPrice > 0 ? Math.min(Math.round(rawPrice), 500000) : 100;
+            const rawDisc = Number(raw.discount);
+            const safeDisc = ALLOWED_DISCOUNTS.has(rawDisc) ? rawDisc : 0;
+            const safeImg = isSafeImageUrl(raw.image) ? raw.image.trim() : FALLBACK_IMAGE;
+
+            return {
+                id: sanitizeTextInput(raw.id || ('prod_' + Math.random().toString(36).slice(2, 8)), 64),
+                name: sanitizeTextInput(raw.name || 'منتج مميز', 140),
+                nameEn: sanitizeTextInput(raw.nameEn || '', 140),
+                category: validCat,
+                price: safePrice,
+                discount: safeDisc,
+                badge: sanitizeTextInput(raw.badge || '', 40),
+                desc: sanitizeTextInput(raw.desc || '', 600),
+                image: safeImg
+            };
+        }
+
+        function getCatalogProduct(productId) {
+            return products.find(p => p.id === productId) || null;
+        }
+
+        function computeDiscountedUnitPrice(product) {
+            if (!product) return 0;
+            const base = Number(product.price) || 0;
+            const disc = ALLOWED_DISCOUNTS.has(Number(product.discount)) ? Number(product.discount) : 0;
+            return disc > 0 ? Math.round(base * (1 - disc / 100)) : base;
+        }
+
+        function getProductDisplayName(product) {
+            return (currentLang === 'en' && product.nameEn) ? product.nameEn : product.name;
+        }
+
+        // --- 8. Private Visitor & Order Tracking (Owner-Only in Admin Panel) ---
+        function initVisitorTracking() {
+            const today = getTodayDateKey();
+            let stats = { todayKey: today, todayCount: 0, totalCount: 0 };
+
+            const rawStats = safeStorageGet(STORAGE_KEYS.VISITORS);
+            if (rawStats) {
+                try {
+                    const parsed = JSON.parse(rawStats);
+                    if (parsed && typeof parsed === 'object') {
+                        stats.totalCount = Math.max(0, Number(parsed.totalCount) || 0);
+                        if (parsed.todayKey === today) {
+                            stats.todayCount = Math.max(0, Number(parsed.todayCount) || 0);
+                        } else {
+                            stats.todayCount = 0;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            let alreadyCountedInSession = false;
+            try {
+                alreadyCountedInSession = sessionStorage.getItem(STORAGE_KEYS.SESSION_VISITED) === '1';
+            } catch (e) {}
+
+            if (!alreadyCountedInSession) {
+                stats.todayKey = today;
+                stats.todayCount += 1;
+                stats.totalCount += 1;
+                safeStorageSet(STORAGE_KEYS.VISITORS, JSON.stringify(stats));
+                try {
+                    sessionStorage.setItem(STORAGE_KEYS.SESSION_VISITED, '1');
+                } catch (e) {}
+            }
+
+            visitorStats = stats;
+        }
+
+        function loadOrdersHistory() {
+            const rawOrders = safeStorageGet(STORAGE_KEYS.ORDERS);
+            if (!rawOrders) {
+                ordersHistory = [];
+                return;
+            }
+            try {
+                const parsed = JSON.parse(rawOrders);
+                ordersHistory = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                ordersHistory = [];
+            }
+        }
+
+        function recordOrderInPrivateLog(orderPayload) {
+            ordersHistory.unshift(orderPayload);
+            if (ordersHistory.length > 200) {
+                ordersHistory = ordersHistory.slice(0, 200);
+            }
+            safeStorageSet(STORAGE_KEYS.ORDERS, JSON.stringify(ordersHistory));
+        }
+
+        function renderPrivateAdminStatsAndOrders() {
+            if (!adminAuthenticated) return;
+
+            const today = getTodayDateKey();
+            const todayVis = visitorStats.todayKey === today ? visitorStats.todayCount : 0;
+            const totalVis = visitorStats.totalCount || 0;
+
+            const todayOrdersCount = ordersHistory.filter(o => o.dateKey === today).length;
+            const totalOrdersCount = ordersHistory.length;
+
+            document.getElementById('stat-today-visitors').textContent = todayVis;
+            document.getElementById('stat-total-visitors').textContent = totalVis;
+            document.getElementById('stat-today-orders').textContent = todayOrdersCount;
+            document.getElementById('stat-total-orders').textContent = totalOrdersCount;
+
+            const listEl = document.getElementById('admin-orders-list');
+            const emptyEl = document.getElementById('admin-orders-empty');
+
+            if (ordersHistory.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.innerHTML = '';
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = ordersHistory.map((ord, idx) => {
+                const itemsSummary = Array.isArray(ord.items)
+                    ? ord.items.map(it => {
+                        const n = escapeHTML(it.name);
+                        const q = Number(it.quantity) || 1;
+                        const lt = Number(it.lineTotal) || 0;
+                        const det = it.note ? ` <span class="text-gold-800 font-semibold">[${escapeHTML(it.note)}]</span>` : '';
+                        return `<li class="text-xs text-stone-700">• ${n} (×${q}) = <strong>${lt} ج.م</strong>${det}</li>`;
+                    }).join('')
+                    : '';
+
+                const receiptBadge = ord.receiptName
+                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">إيصال: ${escapeHTML(ord.receiptName)}</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-500 text-[11px] font-semibold">بدون إيصال مرفق</span>`;
+
+                return `
+                    <div class="p-4 sm:p-5 hover:bg-stone-50/70 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-stone-900 text-white text-xs font-extrabold">#${ordersHistory.length - idx}</span>
+                                <span class="text-sm font-extrabold text-stone-900">${escapeHTML(ord.customerName)}</span>
+                                <span dir="ltr" class="text-xs font-bold text-gold-800 bg-gold-50 px-2 py-0.5 rounded-md">${escapeHTML(ord.phone)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                ${receiptBadge}
+                                <span class="text-[11px] text-stone-400">${escapeHTML(ord.createdAtText)}</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-stone-600 bg-stone-50 rounded-xl p-2.5 border border-stone-200/70">
+                            <div><strong>رقم بديل:</strong> <span dir="ltr">${escapeHTML(ord.altPhone)}</span></div>
+                            <div><strong>العنوان:</strong> ${escapeHTML(ord.address)}</div>
+                            <div><strong>نظام الدفع:</strong> ${escapeHTML(ord.paymentLabel)}</div>
+                            <div><strong>الإجمالي / الديبوزيت / المتبقي:</strong> ${Number(ord.total) || 0} / ${Number(ord.deposit) || 0} / ${Number(ord.remaining) || 0} ج.م (+ شحن)</div>
+                        </div>
+
+                        <ul class="space-y-1 ps-1">${itemsSummary}</ul>
+
+                        ${ord.extraNote ? `<p class="text-xs text-stone-600 bg-amber-50/70 border border-amber-200/70 rounded-lg px-2.5 py-1.5"><strong>ملاحظات:</strong> ${escapeHTML(ord.extraNote)}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearOrdersHistory() {
+            if (!adminAuthenticated) return;
+            ordersHistory = [];
+            safeStorageRemove(STORAGE_KEYS.ORDERS);
+            renderPrivateAdminStatsAndOrders();
+            showToast('تم مسح سجل الأوردرات ✓');
+        }
+
+        // --- 9. Initialization ---
+        function initApp() {
+            const savedLang = safeStorageGet(STORAGE_KEYS.LANG);
+            if (savedLang === 'en' || savedLang === 'ar') {
+                currentLang = savedLang;
+            }
+
+            const baseProducts = Array.isArray(INITIAL_PRODUCTS)
+                ? INITIAL_PRODUCTS.map(normalizeProduct).filter(Boolean)
+                : [];
+            products = baseProducts;
+
+            const savedProds = safeStorageGet(STORAGE_KEYS.PRODUCTS);
+            if (savedProds) {
+                try {
+                    const parsed = JSON.parse(savedProds);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const clean = parsed.map(normalizeProduct).filter(Boolean);
+                        if (clean.length > 0) products = clean;
+                    }
+                } catch (e) {}
+            }
+
+            storeSettings = {
+                adminPass: sanitizeTextInput((INITIAL_SETTINGS && INITIAL_SETTINGS.adminPass) || '123123aDD', 100) || '123123aDD',
+                depositPercent: Math.min(Math.max(Number((INITIAL_SETTINGS && INITIAL_SETTINGS.depositPercent) ?? 50), 0), 100),
+                whatsappNumber: sanitizeTextInput((INITIAL_SETTINGS && INITIAL_SETTINGS.whatsappNumber) || '201205622869', 25) || '201205622869',
+                customLogo: isSafeImageUrl(INITIAL_SETTINGS && INITIAL_SETTINGS.customLogo) ? INITIAL_SETTINGS.customLogo.trim() : ''
+            };
+
+            const savedSettings = safeStorageGet(STORAGE_KEYS.SETTINGS);
+            if (savedSettings) {
+                try {
+                    const parsed = JSON.parse(savedSettings);
+                    if (parsed && typeof parsed === 'object') {
+                        if (typeof parsed.adminPass === 'string' && parsed.adminPass.length >= 4) {
+                            storeSettings.adminPass = sanitizeTextInput(parsed.adminPass, 100);
+                        }
+                        if (Number.isFinite(Number(parsed.depositPercent))) {
+                            storeSettings.depositPercent = Math.min(Math.max(Number(parsed.depositPercent), 0), 100);
+                        }
+                        if (typeof parsed.whatsappNumber === 'string' && parsed.whatsappNumber.trim()) {
+                            storeSettings.whatsappNumber = sanitizeTextInput(parsed.whatsappNumber, 25);
+                        }
+                        if (typeof parsed.customLogo === 'string') {
+                            storeSettings.customLogo = parsed.customLogo && isSafeImageUrl(parsed.customLogo) ? parsed.customLogo.trim() : '';
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            initVisitorTracking();
+            loadOrdersHistory();
+            applyCustomLogo();
+            applyLanguageUI();
+            loadSavedCustomerInfo();
+            renderAll();
+            lucide.createIcons();
+        }
+
+        // --- 10. Language Switcher ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            safeStorageSet(STORAGE_KEYS.LANG, currentLang);
+            applyLanguageUI();
+            renderAll();
+        }
+
+        function applyLanguageUI() {
+            const isAr = currentLang === 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            setText('lang-toggle-label', t('langSwitch'));
+            setText('nav-admin-label', t('navAdmin'));
+            setText('nav-cart-label', t('navCart'));
+
+            const deskSearch = document.getElementById('search-input-desktop');
+            const mobSearch = document.getElementById('search-input-mobile');
+            if (deskSearch) deskSearch.placeholder = t('searchPh');
+            if (mobSearch) mobSearch.placeholder = t('searchPh');
+
+            setText('empty-state-title', t('emptyTitle'));
+            setText('empty-state-sub', t('emptySub'));
+            setText('empty-reset-btn', t('emptyReset'));
+            setText('detail-modal-title', t('detailTitle'));
+
+            setText('sticky-bar-label', t('stickyLabel'));
+            setText('sticky-view-cart-btn', t('stickyCart'));
+            setText('sticky-checkout-text', t('stickyCheckout'));
+            const arrow = document.getElementById('sticky-checkout-arrow');
+            if (arrow) arrow.setAttribute('data-lucide', isAr ? 'arrow-left' : 'arrow-right');
+
+            setText('cart-drawer-title', t('cartTitle'));
+            setText('cart-empty-title', t('cartEmptyTitle'));
+            setText('cart-empty-desc', t('cartEmptyDesc'));
+            setText('cart-total-lbl', t('cartTotalLbl'));
+            setText('cart-remaining-lbl', t('cartRemLbl'));
+            setText('cart-checkout-btn', t('cartCheckoutBtn'));
+
+            setText('checkout-title', t('checkoutTitle'));
+            setText('checkout-sub', t('checkoutSub'));
+            setText('step1-title', t('step1Title'));
+            setText('plan-dep-label', t('planDepLbl'));
+            setText('plan-full-label', t('planFullLbl'));
+            document.querySelectorAll('.copy-btn-txt').forEach(btn => btn.textContent = t('copyWord'));
+            setText('receipt-hint-text', t('receiptHint'));
+
+            setText('step2-title', t('step2Title'));
+            setText('autosave-badge', t('autoSaveBadge'));
+            setText('clear-saved-btn', t('clearSavedBtn'));
+            setText('lbl-cust-name', t('custNameLbl'));
+            setText('lbl-cust-phone', t('custPhoneLbl'));
+            setText('lbl-cust-alt', t('custAltLbl'));
+            setText('lbl-cust-address', t('custAddrLbl'));
+
+            const nameInput = document.getElementById('cust-name');
+            const altInput = document.getElementById('cust-alt-phone');
+            const addrInput = document.getElementById('cust-address');
+            const extraInput = document.getElementById('order-extra-note');
+            if (nameInput) nameInput.placeholder = t('custNamePh');
+            if (altInput) altInput.placeholder = t('custAltPh');
+            if (addrInput) addrInput.placeholder = t('custAddrPh');
+            if (extraInput) extraInput.placeholder = t('extraNotePh');
+
+            setText('shipping-polite-notice', t('shippingNotice'));
+            setText('checkout-items-custom-title', t('checkoutItemsCustomTitle'));
+            setText('lbl-order-extra-note', t('extraNoteLbl'));
+            setText('receipt-box-title', t('receiptBoxTitle'));
+            if (!receiptImageFile) setText('receipt-status-text', t('receiptBoxSub'));
+            setText('receipt-select-btn', t('receiptSelectBtn'));
+            setText('receipt-auto-hint', t('receiptAutoHint'));
+            setText('msg-preview-label', t('msgPreviewLbl'));
+            setText('btn-copy-msg', t('copyMsgBtn'));
+            setText('btn-submit-whatsapp', t('submitWaBtn'));
+            setText('footer-tagline', t('footerTagline'));
+        }
+
+        // --- 11. Storefront Rendering ---
+        function renderAll() {
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+            if (adminAuthenticated && !document.getElementById('admin-view').classList.contains('hidden')) {
+                renderPrivateAdminStatsAndOrders();
+                renderAdminTable();
+            }
+        }
+
+        function renderCategories() {
+            const bar = document.getElementById('categories-bar');
+            if (!bar) return;
+
+            bar.innerHTML = CATEGORIES.map(cat => {
+                const isSelected = selectedCategory === cat;
+                const cls = isSelected
+                    ? 'bg-stone-900 text-white border-stone-900 shadow-2xs'
+                    : 'bg-white text-stone-700 border-stone-200 hover:border-gold-400 hover:bg-gold-50/50';
+                return `
+                    <button type="button" onclick="selectCategory('${escapeHTML(cat)}')"
+                        class="px-3.5 py-1.5 rounded-full border text-xs font-bold whitespace-nowrap transition-all ${cls}">
+                        ${escapeHTML(translateCategory(cat))}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            if (!CATEGORIES.includes(cat)) return;
+            selectedCategory = cat;
+            renderCategories();
+            renderProducts();
+        }
+
+        function handleSearchInput(val) {
+            searchQuery = sanitizeTextInput(val, 120).toLowerCase();
+            const d = document.getElementById('search-input-desktop');
+            const m = document.getElementById('search-input-mobile');
+            if (d && d.value !== val) d.value = val;
+            if (m && m.value !== val) m.value = val;
+            renderProducts();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            selectedCategory = 'الكل';
+            searchQuery = '';
+            const d = document.getElementById('search-input-desktop');
+            const m = document.getElementById('search-input-mobile');
+            if (d) d.value = '';
+            if (m) m.value = '';
+            renderCategories();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-products-state');
+            const heading = document.getElementById('catalog-heading');
+            const countEl = document.getElementById('catalog-count');
+            const curr = t('currency');
+
+            const filtered = products.filter(p => {
+                const matchCat = selectedCategory === 'الكل' || p.category === selectedCategory;
+                const matchSearch = !searchQuery ||
+                    p.name.toLowerCase().includes(searchQuery) ||
+                    (p.nameEn && p.nameEn.toLowerCase().includes(searchQuery)) ||
+                    p.desc.toLowerCase().includes(searchQuery) ||
+                    p.category.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            heading.textContent = selectedCategory === 'الكل' ? t('allProducts') : translateCategory(selectedCategory);
+            countEl.textContent = `${filtered.length} ${t('productUnit')}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(product => {
+                const origPrice = Number(product.price) || 0;
+                const disc = Number(product.discount) || 0;
+                const finalPrice = computeDiscountedUnitPrice(product);
+                const dispName = getProductDisplayName(product);
+                const dispCat = translateCategory(product.category);
+                const imgSrc = isSafeImageUrl(product.image) ? product.image : FALLBACK_IMAGE;
+
+                const badgeHtml = product.badge
+                    ? `<span class="absolute top-2 start-2 z-10 px-2 py-0.5 rounded-lg bg-stone-900/90 text-white text-[10px] font-bold shadow-2xs">${escapeHTML(product.badge)}</span>`
+                    : '';
+
+                const discountBadgeHtml = disc > 0
+                    ? `<span class="absolute top-2 end-2 z-10 px-2 py-0.5 rounded-lg bg-red-600 text-white text-[10px] font-extrabold shadow-2xs">${currentLang === 'ar' ? `خصم ${disc}%` : `${disc}% OFF`}</span>`
+                    : '';
+
+                const priceHtml = disc > 0
+                    ? `<div class="flex flex-wrap items-baseline gap-1.5 mb-2">
+                           <span class="text-sm sm:text-base font-black text-stone-900">${finalPrice} <span class="text-[11px] font-bold">${curr}</span></span>
+                           <span class="text-[11px] font-semibold text-stone-400 line-through">${origPrice} ${curr}</span>
+                       </div>`
+                    : `<div class="mb-2">
+                           <span class="text-sm sm:text-base font-black text-stone-900">${origPrice} <span class="text-[11px] font-bold">${curr}</span></span>
+                       </div>`;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-stone-200/90 overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-gold-400 transition-all group">
+                        <div onclick="openProductDetailModal('${escapeHTML(product.id)}')" class="cursor-pointer">
+                            <div class="relative aspect-square w-full bg-stone-50 overflow-hidden border-b border-stone-100">
+                                ${badgeHtml}
+                                ${discountBadgeHtml}
+                                <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(dispName)}"
+                                    onerror="this.onerror=null; this.src='${escapeHTML(FALLBACK_IMAGE)}';"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            </div>
+                            <div class="p-2.5 sm:p-3.5 pb-1">
+                                <span class="text-[10px] font-bold text-gold-700 block mb-0.5">${escapeHTML(dispCat)}</span>
+                                <h3 class="text-xs sm:text-sm font-bold text-stone-900 line-clamp-2 leading-snug min-h-[2.4em]">
+                                    ${escapeHTML(dispName)}
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 sm:p-3.5 pt-1 mt-auto">
+                            ${priceHtml}
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="quickAddToCart('${escapeHTML(product.id)}')"
+                                    class="py-2 px-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-900 text-[10px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors">
+                                    <i data-lucide="shopping-cart" class="w-3 h-3 shrink-0"></i>
+                                    <span class="truncate">${t('addToCart')}</span>
+                                </button>
+                                <button type="button" onclick="instantOrderNow('${escapeHTML(product.id)}')"
+                                    class="py-2 px-1.5 rounded-xl bg-stone-900 hover:bg-gold-600 text-white text-[10px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-colors shadow-2xs">
+                                    <span class="truncate">${t('orderNow')}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 12. Product Detail & Customization Modal ---
+        function openProductDetailModal(prodId) {
+            const product = getCatalogProduct(prodId);
+            if (!product) return;
+
+            const origPrice = Number(product.price) || 0;
+            const disc = Number(product.discount) || 0;
+            const finalPrice = computeDiscountedUnitPrice(product);
+            const curr = t('currency');
+            const dispName = getProductDisplayName(product);
+            const dispCat = translateCategory(product.category);
+            const imgSrc = isSafeImageUrl(product.image) ? product.image : FALLBACK_IMAGE;
+
+            const priceDisplay = disc > 0
+                ? `<div class="flex items-center gap-2">
+                       <span class="text-lg font-black text-stone-900">${finalPrice} ${curr}</span>
+                       <span class="text-xs text-stone-400 line-through">${origPrice} ${curr}</span>
+                       <span class="px-2 py-0.5 rounded-md bg-red-100 text-red-700 text-[11px] font-extrabold">-${disc}%</span>
+                   </div>`
+                : `<span class="text-lg font-black text-stone-900">${origPrice} ${curr}</span>`;
+
+            const arrowIcon = currentLang === 'ar' ? 'arrow-left' : 'arrow-right';
+            document.getElementById('detail-modal-body').innerHTML = `
+                <div class="space-y-4">
+                    <img src="${escapeHTML(imgSrc)}" alt="${escapeHTML(dispName)}"
+                        onerror="this.onerror=null; this.src='${escapeHTML(FALLBACK_IMAGE)}';"
+                        class="w-full h-60 sm:h-68 object-cover rounded-2xl bg-stone-100 border border-stone-200">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-gold-50 text-gold-700 text-xs font-bold border border-gold-200">${escapeHTML(dispCat)}</span>
+                            ${priceDisplay}
+                        </div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-stone-900 mt-2">${escapeHTML(dispName)}</h3>
+                        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed mt-1.5">${escapeHTML(product.desc)}</p>
+                    </div>
+
+                    <div class="bg-stone-50 p-3.5 rounded-2xl border border-stone-200 space-y-2">
+                        <label class="block text-xs font-extrabold text-stone-800">${t('customLabel')}</label>
+                        <textarea id="detail-custom-note" rows="2" placeholder="${t('customPh')}"
+                            class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-gold-500"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="addFromDetailModal('${escapeHTML(product.id)}', false)"
+                            class="py-3 px-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-900 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-colors">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            <span>${t('addToCart')}</span>
+                        </button>
+                        <button type="button" onclick="addFromDetailModal('${escapeHTML(product.id)}', true)"
+                            class="py-3 px-4 rounded-2xl bg-stone-900 hover:bg-gold-600 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+                            <span>${t('orderNow')}</span>
+                            <i data-lucide="${arrowIcon}" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeProductDetailModal() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        }
+
+        function addFromDetailModal(prodId, openCheckoutImmediately) {
+            const noteEl = document.getElementById('detail-custom-note');
+            const note = sanitizeTextInput(noteEl ? noteEl.value : '', 300);
+            addItemToCart(prodId, note);
+            closeProductDetailModal();
+            if (openCheckoutImmediately) {
+                openCheckoutModal();
+            } else {
+                showToast(currentLang === 'ar' ? 'تمت إضافة المنتج للسلة ✓' : 'Added to cart ✓');
+            }
+        }
+
+        // --- 13. Cart & Pricing Logic ---
+        function addItemToCart(prodId, note = '') {
+            const product = getCatalogProduct(prodId);
+            if (!product) return;
+
+            const cleanNote = sanitizeTextInput(note, 300);
+            const existing = cart.find(item => item.productId === prodId && item.note === cleanNote);
+            if (existing) {
+                existing.quantity = Math.min(existing.quantity + 1, 99);
+            } else {
+                cart.push({
+                    cartId: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    productId: prodId,
+                    quantity: 1,
+                    note: cleanNote
+                });
+            }
+            updateCartUI();
+        }
+
+        function quickAddToCart(prodId) {
+            addItemToCart(prodId, '');
+            showToast(currentLang === 'ar' ? 'تمت الإضافة للسلة ✓' : 'Added to cart ✓');
+        }
+
+        function instantOrderNow(prodId) {
+            addItemToCart(prodId, '');
+            openCheckoutModal();
+        }
+
+        function changeCartQty(cartId, delta) {
+            const idx = cart.findIndex(c => c.cartId === cartId);
+            if (idx === -1) return;
+            cart[idx].quantity += delta;
+            if (cart[idx].quantity <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+            if (!document.getElementById('checkout-modal').classList.contains('hidden')) {
+                if (cart.length === 0) {
+                    closeCheckoutModal();
+                } else {
+                    refreshCheckoutPlanUI();
+                    renderCheckoutItemCustomizations();
+                    updateOrderMessagePreview();
+                }
+            }
+        }
+
+        function getVerifiedCartItems() {
+            return cart
+                .map(entry => {
+                    const prod = getCatalogProduct(entry.productId);
+                    if (!prod) return null;
+                    const qty = Math.max(1, Math.min(Number(entry.quantity) || 1, 99));
+                    const unitFinal = computeDiscountedUnitPrice(prod);
+                    const unitOrig = Number(prod.price) || 0;
+                    const disc = Number(prod.discount) || 0;
+                    return {
+                        cartId: entry.cartId,
+                        productId: prod.id,
+                        name: prod.name,
+                        nameEn: prod.nameEn,
+                        quantity: qty,
+                        unitPrice: unitFinal,
+                        originalUnitPrice: unitOrig,
+                        discount: disc,
+                        lineTotal: unitFinal * qty,
+                        lineOriginalTotal: unitOrig * qty,
+                        note: sanitizeTextInput(entry.note || '', 300)
+                    };
+                })
+                .filter(Boolean);
+        }
+
+        function getOrderFinancials() {
+            const items = getVerifiedCartItems();
+            const total = items.reduce((sum, item) => sum + item.lineTotal, 0);
+            const depPercent = Math.min(Math.max(Number(storeSettings.depositPercent) || 50, 0), 100);
+            const deposit = paymentPlan === 'full' ? total : Math.round(total * (depPercent / 100));
+            const remaining = Math.max(0, total - deposit);
+            return { items, total, deposit, remaining, depPercent };
+        }
+
+        function updateCartUI() {
+            const { items, total, deposit, remaining, depPercent } = getOrderFinancials();
+            const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+            const curr = t('currency');
+
+            const badge = document.getElementById('header-cart-badge');
+            if (badge) badge.textContent = totalItems;
+
+            const stickyBar = document.getElementById('sticky-cart-bar');
+            if (totalItems > 0) {
+                stickyBar.classList.remove('hidden');
+                document.getElementById('sticky-bar-count').textContent = totalItems;
+                document.getElementById('sticky-bar-total').textContent = `${total} ${curr}`;
+            } else {
+                stickyBar.classList.add('hidden');
+            }
+
+            const listEl = document.getElementById('cart-items-list');
+            const emptyEl = document.getElementById('cart-empty-state');
+            const footerEl = document.getElementById('cart-footer');
+
+            if (items.length === 0) {
+                listEl.classList.add('hidden');
+                footerEl.classList.add('hidden');
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            footerEl.classList.remove('hidden');
+
+            listEl.innerHTML = items.map(item => {
+                const dispName = currentLang === 'en' && item.nameEn ? item.nameEn : item.name;
+                const discTag = item.discount > 0
+                    ? `<span class="text-[10px] text-stone-400 line-through mx-1">${item.lineOriginalTotal} ${curr}</span> <span class="text-[10px] text-red-600 font-bold">(-${item.discount}%)</span>`
+                    : '';
+                return `
+                    <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200 flex items-start justify-between gap-2.5">
+                        <div class="flex-1">
+                            <h4 class="text-xs sm:text-sm font-bold text-stone-900">${escapeHTML(dispName)}</h4>
+                            ${item.note ? `<p class="text-[11px] text-gold-800 bg-gold-100/80 px-2 py-0.5 rounded-md mt-1 inline-block">${t('detailsTag')} ${escapeHTML(item.note)}</p>` : ''}
+                            <p class="text-xs font-extrabold text-stone-700 mt-1.5">${item.lineTotal} ${curr} ${discTag}</p>
+                        </div>
+                        <div class="flex items-center gap-1 bg-white border border-stone-200 rounded-xl p-1">
+                            <button type="button" onclick="changeCartQty('${escapeHTML(item.cartId)}', 1)" class="w-6 h-6 rounded-lg hover:bg-stone-100 font-bold text-stone-800">+</button>
+                            <span class="w-5 text-center text-xs font-extrabold">${item.quantity}</span>
+                            <button type="button" onclick="changeCartQty('${escapeHTML(item.cartId)}', -1)" class="w-6 h-6 rounded-lg hover:bg-red-50 hover:text-red-600 font-bold text-stone-800">-</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cart-total-val').textContent = `${total} ${curr}`;
+            document.getElementById('cart-deposit-lbl').textContent = `${t('cartDepLbl')} (${depPercent}%):`;
+            document.getElementById('cart-deposit-val').textContent = `${deposit} ${curr}`;
+            document.getElementById('cart-remaining-val').textContent = `${remaining} ${curr}`;
+        }
+
+        function toggleCart(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                drawer.classList.remove('hidden');
+                updateCartUI();
+                lucide.createIcons();
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        // --- 14. Auto-Save Customer Details, Receipt Helper & WhatsApp Dispatch ---
+        function loadSavedCustomerInfo() {
+            const raw = safeStorageGet(STORAGE_KEYS.CUSTOMER);
+            if (!raw) return false;
+            try {
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return false;
+                let restored = false;
+                if (data.name) { document.getElementById('cust-name').value = sanitizeTextInput(data.name, 100); restored = true; }
+                if (data.phone) { document.getElementById('cust-phone').value = sanitizeTextInput(data.phone, 30); restored = true; }
+                if (data.altPhone) { document.getElementById('cust-alt-phone').value = sanitizeTextInput(data.altPhone, 30); restored = true; }
+                if (data.address) { document.getElementById('cust-address').value = sanitizeTextInput(data.address, 250); restored = true; }
+                if (restored) {
+                    document.getElementById('autosave-badge').classList.remove('hidden');
+                    document.getElementById('clear-saved-btn').classList.remove('hidden');
+                }
+                return restored;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function onCustomerFieldInput() {
+            const payload = {
+                name: sanitizeTextInput(document.getElementById('cust-name').value, 100),
+                phone: sanitizeTextInput(document.getElementById('cust-phone').value, 30),
+                altPhone: sanitizeTextInput(document.getElementById('cust-alt-phone').value, 30),
+                address: sanitizeTextInput(document.getElementById('cust-address').value, 250)
+            };
+            if (payload.name || payload.phone || payload.altPhone || payload.address) {
+                safeStorageSet(STORAGE_KEYS.CUSTOMER, JSON.stringify(payload));
+                document.getElementById('autosave-badge').classList.remove('hidden');
+                document.getElementById('clear-saved-btn').classList.remove('hidden');
+            }
+            updateOrderMessagePreview();
+        }
+
+        function clearSavedCustomerInfo() {
+            safeStorageRemove(STORAGE_KEYS.CUSTOMER);
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-phone').value = '';
+            document.getElementById('cust-alt-phone').value = '';
+            document.getElementById('cust-address').value = '';
+            document.getElementById('autosave-badge').classList.add('hidden');
+            document.getElementById('clear-saved-btn').classList.add('hidden');
+            updateOrderMessagePreview();
+            showToast(currentLang === 'ar' ? 'تم مسح البيانات المحفوظة' : 'Saved info cleared');
+        }
+
+        function selectPaymentPlan(plan) {
+            paymentPlan = plan === 'full' ? 'full' : 'deposit';
+            refreshCheckoutPlanUI();
+            updateOrderMessagePreview();
+        }
+
+        function refreshCheckoutPlanUI() {
+            const { total, depPercent } = getOrderFinancials();
+            const depAmount = Math.round(total * (depPercent / 100));
+            const curr = t('currency');
+
+            document.getElementById('plan-dep-amount').textContent = `${depAmount} ${curr} (${depPercent}%)`;
+            document.getElementById('plan-full-amount').textContent = `${total} ${curr}`;
+
+            const depBtn = document.getElementById('plan-deposit-btn');
+            const fullBtn = document.getElementById('plan-full-btn');
+
+            if (paymentPlan === 'deposit') {
+                depBtn.className = 'p-2.5 rounded-xl border-2 border-gold-600 bg-white text-start transition-all';
+                fullBtn.className = 'p-2.5 rounded-xl border border-stone-200 bg-white/70 text-start transition-all';
+            } else {
+                fullBtn.className = 'p-2.5 rounded-xl border-2 border-emerald-600 bg-white text-start transition-all';
+                depBtn.className = 'p-2.5 rounded-xl border border-stone-200 bg-white/70 text-start transition-all';
+            }
+        }
+
+        function renderCheckoutItemCustomizations() {
+            const container = document.getElementById('checkout-items-custom-list');
+            if (!container) return;
+            const { items } = getOrderFinancials();
+            const curr = t('currency');
+
+            container.innerHTML = items.map((item, idx) => {
+                const dispName = currentLang === 'en' && item.nameEn ? item.nameEn : item.name;
+                return `
+                    <div class="bg-white rounded-xl p-2.5 border border-stone-200 space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-bold text-stone-800">
+                            <span>${idx + 1}. ${escapeHTML(dispName)} (×${item.quantity})</span>
+                            <span class="text-gold-700">${item.lineTotal} ${curr}</span>
+                        </div>
+                        <input type="text" value="${escapeHTML(item.note)}"
+                            oninput="updateCartItemNote('${escapeHTML(item.cartId)}', this.value)"
+                            placeholder="${t('itemCustomPh')}"
+                            class="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-gold-500 focus:bg-white">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCartItemNote(cartId, val) {
+            const item = cart.find(c => c.cartId === cartId);
+            if (item) {
+                item.note = sanitizeTextInput(val, 300);
+                updateCartUI();
+                updateOrderMessagePreview();
+            }
+        }
+
+        function openCheckoutModal() {
+            if (getVerifiedCartItems().length === 0) return;
+            toggleCart(false);
+            paymentPlan = 'deposit';
+            const restored = loadSavedCustomerInfo();
+            refreshCheckoutPlanUI();
+            renderCheckoutItemCustomizations();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            updateOrderMessagePreview();
+            lucide.createIcons();
+            if (restored) {
+                showToast(currentLang === 'ar' ? 'تم ملء بياناتك المحفوظة تلقائياً ✓' : 'Saved details auto-filled ✓');
+            }
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        function handleReceiptSelect(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast(currentLang === 'ar' ? 'يرجى اختيار ملف صورة فقط' : 'Please choose a valid image file');
+                return;
+            }
+            if (file.size > 12 * 1024 * 1024) {
+                showToast(currentLang === 'ar' ? 'حجم الصورة كبير جداً (الحد الأقصى 12 ميجابايت)' : 'Image size is too large (max 12MB)');
+                return;
+            }
+
+            receiptImageFile = file;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (typeof e.target.result === 'string' && isSafeImageUrl(e.target.result)) {
+                    receiptImageDataUrl = e.target.result;
+                    document.getElementById('receipt-preview-img').src = receiptImageDataUrl;
+                    document.getElementById('receipt-file-name').textContent = sanitizeTextInput(file.name, 100);
+                    const prev = document.getElementById('receipt-preview-container');
+                    prev.classList.remove('hidden');
+                    prev.classList.add('flex');
+                    lucide.createIcons();
+                }
+            };
+            reader.readAsDataURL(file);
+
+            const statusEl = document.getElementById('receipt-status-text');
+            statusEl.textContent = `${currentLang === 'ar' ? 'تم إرفاق الإيصال:' : 'Receipt attached:'} ${sanitizeTextInput(file.name, 60)} ✓`;
+            statusEl.className = 'text-[11px] font-bold text-emerald-700';
+            updateOrderMessagePreview();
+            showToast(currentLang === 'ar' ? 'تم تجهيز صورة الإيصال ✓' : 'Receipt image ready ✓');
+        }
+
+        function downloadReceiptImage() {
+            if (!receiptImageDataUrl) return;
+            const link = document.createElement('a');
+            link.href = receiptImageDataUrl;
+            link.download = sanitizeTextInput(receiptImageFile ? receiptImageFile.name : 'malaaz-receipt.png', 80) || 'malaaz-receipt.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(currentLang === 'ar' ? 'تم تحميل صورة الإيصال ✓' : 'Receipt downloaded ✓');
+        }
+
+        function clearReceiptSelection() {
+            receiptImageFile = null;
+            receiptImageDataUrl = '';
+            const inp = document.getElementById('receipt-file-input');
+            if (inp) inp.value = '';
+            const prev = document.getElementById('receipt-preview-container');
+            prev.classList.add('hidden');
+            prev.classList.remove('flex');
+            const statusEl = document.getElementById('receipt-status-text');
+            statusEl.textContent = t('receiptBoxSub');
+            statusEl.className = 'text-[11px] text-stone-500';
+            updateOrderMessagePreview();
+        }
+
+        function generateOrderMessage() {
+            const name = sanitizeTextInput(document.getElementById('cust-name').value, 100) || '................';
+            const phone = sanitizeTextInput(document.getElementById('cust-phone').value, 30) || '................';
+            const altPhone = sanitizeTextInput(document.getElementById('cust-alt-phone').value, 30) || '................';
+            const address = sanitizeTextInput(document.getElementById('cust-address').value, 250) || '................';
+            const extraNote = sanitizeTextInput(document.getElementById('order-extra-note').value, 300);
+
+            const { items, total, deposit, remaining, depPercent } = getOrderFinancials();
+
+            const itemsLines = items.map((item, idx) => {
+                const detailStr = item.note ? `\n   ✍️ التفاصيل: ${item.note}` : '';
+                return `${idx + 1}. ${item.name} (العدد: ${item.quantity}) = ${item.lineTotal} ج.م${detailStr}`;
+            }).join('\n');
+
+            const payOption = paymentPlan === 'full'
+                ? 'دفع المبلغ بالكامل (100%)'
+                : `ديبوزيت (${depPercent}%)`;
+
+            const extraLine = extraNote ? `\n📝 ملاحظات إضافية: ${extraNote}` : '';
+            const receiptLine = receiptImageFile
+                ? `\n📸 صورة الإيصال: ${sanitizeTextInput(receiptImageFile.name, 80)} (مرفقة في المحادثة أسفل البيانات)`
+                : '';
+
+            return `لتأكيد الحجز، ابعتي لنا البيانات دي:
+
+👤 الاسم: ${name}
+📱 رقم التليفون: ${phone}
+📱 رقم بديل: ${altPhone}
+📍 العنوان: ${address}
+🎁 المنتجات المطلوبة:
+${itemsLines}${extraLine}
+💳 نظام الدفع: ${payOption}
+إجمالي الأوردر: ${total} ج.م (لا يشمل الشحن)
+الديبوزيت: ${deposit} ج.م
+المتبقي: ${remaining} ج.م + مصاريف الشحن
+🚚 موعد الاستلام: خلال 5 إلى 10 أيام.
+ملاحظة: السعر لا يشمل الشحن، وسيتم إبلاغك بتكلفة الشحن على واتساب.
+شكرًا لثقتك فينا، وسعداء نكون جزء من فرحتك! 🤍${receiptLine}`;
+        }
+
+        function updateOrderMessagePreview() {
+            const pre = document.getElementById('order-message-preview');
+            if (pre) pre.textContent = generateOrderMessage();
+        }
+
+        function copyTextToClipboardFallback(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {}
+            document.body.removeChild(temp);
+        }
+
+        async function copyReceiptImageIfSupported() {
+            if (!receiptImageDataUrl || !navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
+            try {
+                const img = new Image();
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = receiptImageDataUrl;
+                });
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return false;
+                ctx.drawImage(img, 0, 0);
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) return false;
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function sendOrderToWhatsApp(event) {
+            event.preventDefault();
+            const { items, total, deposit, remaining, depPercent } = getOrderFinancials();
+            if (items.length === 0) return;
+
+            onCustomerFieldInput();
+
+            const customerName = sanitizeTextInput(document.getElementById('cust-name').value, 100);
+            const phone = sanitizeTextInput(document.getElementById('cust-phone').value, 30);
+            const altPhone = sanitizeTextInput(document.getElementById('cust-alt-phone').value, 30);
+            const address = sanitizeTextInput(document.getElementById('cust-address').value, 250);
+            const extraNote = sanitizeTextInput(document.getElementById('order-extra-note').value, 300);
+            const payOption = paymentPlan === 'full' ? 'دفع المبلغ بالكامل (100%)' : `ديبوزيت (${depPercent}%)`;
+
+            recordOrderInPrivateLog({
+                id: 'ord_' + Date.now(),
+                dateKey: getTodayDateKey(),
+                createdAtText: new Date().toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US'),
+                customerName,
+                phone,
+                altPhone,
+                address,
+                items: items.map(i => ({
+                    name: i.name,
+                    quantity: i.quantity,
+                    lineTotal: i.lineTotal,
+                    note: i.note
+                })),
+                extraNote,
+                paymentLabel: payOption,
+                total,
+                deposit,
+                remaining,
+                receiptName: receiptImageFile ? sanitizeTextInput(receiptImageFile.name, 80) : ''
+            });
+
+            const message = generateOrderMessage();
+            copyTextToClipboardFallback(message);
+
+            let imageCopied = false;
+            if (receiptImageDataUrl) {
+                imageCopied = await copyReceiptImageIfSupported();
+            }
+
+            let targetPhone = String(storeSettings.whatsappNumber || '201205622869').replace(/[^0-9]/g, '');
+            if (targetPhone.startsWith('01')) targetPhone = '2' + targetPhone;
+            if (!targetPhone) targetPhone = '201205622869';
+
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
+
+            if (receiptImageFile) {
+                showToast(
+                    imageCopied
+                        ? (currentLang === 'ar' ? 'تم نسخ الطلب وصورة الإيصال! الصقي الصورة في واتساب واضغطي إرسال ✨' : 'Order & receipt copied! Paste receipt in WhatsApp & send ✨')
+                        : (currentLang === 'ar' ? 'تم نسخ الطلب وفتح واتساب! أرفقي صورة الإيصال تحت البيانات واضغطي إرسال ✨' : 'Order copied & WhatsApp opened! Attach receipt below details & send ✨')
+                );
+            } else {
+                showToast(currentLang === 'ar' ? 'تم نسخ الطلب وفتح واتساب للإرسال ✨' : 'Order copied & WhatsApp opened ✨');
+            }
+
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // --- 15. Admin Gate & Private Panel Logic ---
+        function openAdminGate() {
+            const modal = document.getElementById('admin-gate-modal');
+            const input = document.getElementById('admin-gate-input');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.value = '';
+            document.getElementById('gate-error-msg').classList.add('hidden');
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function closeAdminGate() {
+            const modal = document.getElementById('admin-gate-modal');
+            const input = document.getElementById('admin-gate-input');
+            if (input) input.value = '';
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPassword(e) {
+            e.preventDefault();
+            const errEl = document.getElementById('gate-error-msg');
+            const now = Date.now();
+
+            if (now < loginCooldownUntil) {
+                const secs = Math.ceil((loginCooldownUntil - now) / 1000);
+                errEl.textContent = `تم إيقاف المحاولات مؤقتاً للحماية. انتظر ${secs} ثانية.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const entered = document.getElementById('admin-gate-input').value;
+            if (entered === storeSettings.adminPass) {
+                adminAuthenticated = true;
+                failedLoginCount = 0;
+                errEl.classList.add('hidden');
+                closeAdminGate();
+                document.getElementById('storefront-view').classList.add('hidden');
+                document.getElementById('admin-view').classList.remove('hidden');
+                syncAdminInputs();
+                renderPrivateAdminStatsAndOrders();
+                renderAdminTable();
+                lucide.createIcons();
+                showToast('تم الدخول إلى لوحة الإدارة ✓');
+            } else {
+                failedLoginCount += 1;
+                if (failedLoginCount >= 5) {
+                    loginCooldownUntil = Date.now() + 30000;
+                    failedLoginCount = 0;
+                    errEl.textContent = 'تم إيقاف المحاولات لمدة 30 ثانية بعد 5 محاولات خاطئة.';
+                } else {
+                    errEl.textContent = 'كلمة المرور غير صحيحة';
+                }
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function exitAdminMode() {
+            adminAuthenticated = false;
+            closeProductModal();
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('storefront-view').classList.remove('hidden');
+            renderAll();
+        }
+
+        function syncAdminInputs() {
+            if (!adminAuthenticated) return;
+            document.getElementById('setting-admin-pass').value = '';
+            document.getElementById('setting-deposit-percent').value = storeSettings.depositPercent;
+            document.getElementById('setting-whatsapp').value = storeSettings.whatsappNumber;
+        }
+
+        function saveAdminSettings() {
+            if (!adminAuthenticated) return;
+            const newPassRaw = document.getElementById('setting-admin-pass').value;
+            const newDep = Number(document.getElementById('setting-deposit-percent').value);
+            const newWa = sanitizeTextInput(document.getElementById('setting-whatsapp').value, 25);
+
+            if (!Number.isFinite(newDep) || newDep < 0 || newDep > 100 || !newWa) {
+                showToast('تأكد من إدخال نسبة ديبوزيت ورقم واتساب صحيح');
+                return;
+            }
+
+            if (newPassRaw && newPassRaw.length > 0) {
+                if (newPassRaw.length < 4) {
+                    showToast('كلمة المرور يجب أن تكون 4 أحرف/أرقام على الأقل');
+                    return;
+                }
+                storeSettings.adminPass = sanitizeTextInput(newPassRaw, 100);
+                document.getElementById('setting-admin-pass').value = '';
+            }
+
+            storeSettings.depositPercent = newDep;
+            storeSettings.whatsappNumber = newWa;
+            safeStorageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(storeSettings));
+            updateCartUI();
+            showToast('تم حفظ الإعدادات بنجاح ✓');
+        }
+
+        function exportUpdatedSiteFile() {
+            if (!adminAuthenticated) return;
+            try {
+                let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const startMarker = '/* EMBEDDED_DATA_START */';
+                const endMarker = '/* EMBEDDED_DATA_END */';
+                const startIdx = htmlDoc.indexOf(startMarker);
+                const endIdx = htmlDoc.indexOf(endMarker);
+
+                if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+                    const safeProductsJson = JSON.stringify(products, null, 4).replace(/<\/script>/gi, '<\\/script>');
+                    const safeSettingsJson = JSON.stringify(storeSettings, null, 4).replace(/<\/script>/gi, '<\\/script>');
+                    const replacement = `${startMarker}\n        const INITIAL_PRODUCTS = ${safeProductsJson};\n\n        const INITIAL_SETTINGS = ${safeSettingsJson};\n        `;
+                    htmlDoc = htmlDoc.slice(0, startIdx) + replacement + htmlDoc.slice(endIdx);
+                }
+
+                const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'index.html';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('تم تصدير ملف index.html المحدث بنجاح ✓');
+            } catch (e) {
+                showToast('تعذر تصدير الملف');
+            }
+        }
+
+        // --- 16. Image Compression & Logo Management ---
+        function compressImageToDataUrl(file, maxDim, quality, onDone) {
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                showToast('يرجى اختيار ملف صورة صالح');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    try {
+                        let w = img.width || 400;
+                        let h = img.height || 400;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round(h * (maxDim / w));
+                                w = maxDim;
+                            } else {
+                                w = Math.round(w * (maxDim / h));
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) return;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        onDone(canvas.toDataURL('image/jpeg', quality));
+                    } catch (err) {
+                        showToast('تعذر معالجة الصورة');
+                    }
+                };
+                img.onerror = function() {
+                    showToast('تعذر قراءة ملف الصورة');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleLogoUpload(input) {
+            if (!adminAuthenticated) return;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            compressImageToDataUrl(file, 240, 0.85, (dataUrl) => {
+                if (isSafeImageUrl(dataUrl)) {
+                    storeSettings.customLogo = dataUrl;
+                    safeStorageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(storeSettings));
+                    applyCustomLogo();
+                    showToast('تم تحديث لوجو المتجر ✓');
+                }
+            });
+        }
+
+        function resetDefaultLogo() {
+            if (!adminAuthenticated) return;
+            storeSettings.customLogo = '';
+            safeStorageSet(STORAGE_KEYS.SETTINGS, JSON.stringify(storeSettings));
+            applyCustomLogo();
+            showToast('تمت استعادة اللوجو الأصلي ✓');
+        }
+
+        function applyCustomLogo() {
+            const svgEl = document.getElementById('default-brand-svg');
+            const imgEl = document.getElementById('custom-brand-img');
+            if (!svgEl || !imgEl) return;
+            if (storeSettings.customLogo && isSafeImageUrl(storeSettings.customLogo)) {
+                svgEl.classList.add('hidden');
+                imgEl.src = storeSettings.customLogo;
+                imgEl.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                svgEl.classList.remove('hidden');
+            }
+        }
+
+        // --- 17. Admin Products CRUD ---
+        function renderAdminTable() {
+            if (!adminAuthenticated) return;
+            const tbody = document.getElementById('admin-products-tbody');
+            document.getElementById('admin-count').textContent = products.length;
+
+            tbody.innerHTML = products.map(p => {
+                const orig = Number(p.price) || 0;
+                const disc = Number(p.discount) || 0;
+                const finalP = computeDiscountedUnitPrice(p);
+                const imgSrc = isSafeImageUrl(p.image) ? p.image : FALLBACK_IMAGE;
+
+                const priceHtml = disc > 0
+                    ? `<div>
+                           <span class="font-extrabold text-stone-900">${finalP} ج.م</span>
+                           <span class="text-[11px] text-stone-400 line-through block">${orig} ج.م (-${disc}%)</span>
+                       </div>`
+                    : `<span class="font-extrabold text-stone-900">${orig} ج.م</span>`;
+
+                return `
+                    <tr class="hover:bg-stone-50">
+                        <td class="py-3 px-4">
+                            <img src="${escapeHTML(imgSrc)}" onerror="this.onerror=null; this.src='${escapeHTML(FALLBACK_IMAGE)}';"
+                                class="w-11 h-11 rounded-xl object-cover border border-stone-200">
+                        </td>
+                        <td class="py-3 px-4 font-bold text-stone-900">${escapeHTML(p.name)}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-xs font-semibold">${escapeHTML(p.category)}</span>
+                        </td>
+                        <td class="py-3 px-4">${priceHtml}</td>
+                        <td class="py-3 px-4 text-end whitespace-nowrap">
+                            <button type="button" onclick="openProductModal('${escapeHTML(p.id)}')" class="p-2 rounded-lg bg-stone-100 hover:bg-gold-100 text-stone-700 me-1" title="تعديل">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="deleteAdminProduct('${escapeHTML(p.id)}')" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600" title="حذف">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function openProductModal(prodId = null) {
+            if (!adminAuthenticated) return;
+            const modal = document.getElementById('product-form-modal');
+            const title = document.getElementById('product-modal-title');
+
+            if (prodId) {
+                const p = getCatalogProduct(prodId);
+                if (!p) return;
+                title.textContent = 'تعديل المنتج';
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-name').value = p.name;
+                document.getElementById('prod-name-en').value = p.nameEn || '';
+                document.getElementById('prod-category').value = p.category;
+                document.getElementById('prod-price').value = p.price;
+                document.getElementById('prod-discount').value = String(p.discount || 0);
+                document.getElementById('prod-badge').value = p.badge || '';
+                document.getElementById('prod-desc').value = p.desc;
+                document.getElementById('prod-image').value = p.image || '';
+                previewProductImageUrl(p.image || '');
+            } else {
+                title.textContent = 'إضافة منتج جديد';
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-name').value = '';
+                document.getElementById('prod-name-en').value = '';
+                document.getElementById('prod-category').value = 'بوكيهات';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-discount').value = '0';
+                document.getElementById('prod-badge').value = '';
+                document.getElementById('prod-desc').value = '';
+                document.getElementById('prod-image').value = '';
+                previewProductImageUrl('');
+            }
+
+            updateAdminDiscountPreview();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-form-modal').classList.add('hidden');
+        }
+
+        function handleProductImageFile(input) {
+            if (!adminAuthenticated) return;
+            const file = input.files && input.files[0];
+            if (!file) return;
+            compressImageToDataUrl(file, 650, 0.8, (dataUrl) => {
+                document.getElementById('prod-image').value = dataUrl;
+                previewProductImageUrl(dataUrl);
+                showToast('تم تجهيز صورة المنتج ✓');
+            });
+        }
+
+        function previewProductImageUrl(url) {
+            const img = document.getElementById('prod-img-preview');
+            const ph = document.getElementById('prod-img-placeholder');
+            if (isSafeImageUrl(url)) {
+                img.src = url.trim();
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+            }
+        }
+
+        function updateAdminDiscountPreview() {
+            const price = Number(document.getElementById('prod-price').value) || 0;
+            const disc = ALLOWED_DISCOUNTS.has(Number(document.getElementById('prod-discount').value))
+                ? Number(document.getElementById('prod-discount').value)
+                : 0;
+            const box = document.getElementById('admin-discount-preview');
+
+            if (price > 0 && disc > 0) {
+                const finalP = Math.round(price * (1 - disc / 100));
+                document.getElementById('admin-prev-old').textContent = `${price} ج.م`;
+                document.getElementById('admin-prev-new').textContent = `${finalP} ج.م`;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function saveAdminProduct(e) {
+            e.preventDefault();
+            if (!adminAuthenticated) return;
+
+            const existingId = sanitizeTextInput(document.getElementById('prod-id').value, 64);
+            const id = existingId || ('prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            const rawImg = document.getElementById('prod-image').value.trim();
+
+            if (rawImg && !isSafeImageUrl(rawImg)) {
+                showToast('رابط الصورة غير مدعوم؛ استخدم رابط https أو ارفع صورة من الجهاز');
+                return;
+            }
+
+            const candidate = normalizeProduct({
+                id,
+                name: document.getElementById('prod-name').value,
+                nameEn: document.getElementById('prod-name-en').value,
+                category: document.getElementById('prod-category').value,
+                price: document.getElementById('prod-price').value,
+                discount: document.getElementById('prod-discount').value,
+                badge: document.getElementById('prod-badge').value,
+                desc: document.getElementById('prod-desc').value,
+                image: rawImg || FALLBACK_IMAGE
+            });
+
+            if (!candidate) return;
+
+            if (existingId) {
+                const idx = products.findIndex(p => p.id === existingId);
+                if (idx !== -1) products[idx] = candidate;
+            } else {
+                products.unshift(candidate);
+            }
+
+            const saved = safeStorageSet(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+            if (!saved) {
+                showToast('تم التحديث بالجلسة، استخدم "تصدير ملف الموقع المحدث" لحفظ الصور الكبيرة');
+            } else {
+                showToast(existingId ? 'تم حفظ تعديلات المنتج ✓' : 'تمت إضافة المنتج ✓');
+            }
+
+            closeProductModal();
+            renderAll();
+        }
+
+        function deleteAdminProduct(prodId) {
+            if (!adminAuthenticated) return;
+            products = products.filter(p => p.id !== prodId);
+            cart = cart.filter(c => c.productId !== prodId);
+            safeStorageSet(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+            renderAll();
+            showToast('تم حذف المنتج');
+        }
+
+        // --- 18. Clipboard & Toast Helpers ---
+        function copyTextValue(text) {
+            copyTextToClipboardFallback(text);
+            showToast(currentLang === 'ar' ? `تم نسخ الرقم: ${text} ✓` : `Copied: ${text} ✓`);
+        }
+
+        function copyOrderMessageText() {
+            const msg = generateOrderMessage();
+            copyTextToClipboardFallback(msg);
+            showToast(currentLang === 'ar' ? 'تم نسخ نص الرسالة ✓' : 'Message copied ✓');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'bg-stone-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-stone-700 animate-modal text-center';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
